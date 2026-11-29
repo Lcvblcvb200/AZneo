@@ -27,6 +27,24 @@ function installmentValue(price, times = 12) {
   return currencyFormatter.format(Number(price) / times);
 }
 
+function getDiscountedPrice(product) {
+  const price = Number(product.price);
+  const discount = Number(product.discount);
+
+  if (!discount || discount <= 0) {
+    return price;
+  }
+
+  if (product.discount_type === "percentage") {
+    return price * (1 - discount / 100);
+  }
+
+  if (product.discount_type === "fixed") {
+    return Math.max(0, price - discount);
+  }
+
+  return price;
+}
 /* Upload reutilizável: publicação e edição */
 function ReviewImageUpload({ image, onChange }) {
   const inputId = useId();
@@ -271,6 +289,17 @@ function ProductDetail({
 }) {
   const outOfStock = product.stock <= 0;
   const lowStock = !outOfStock && product.stock <= 3;
+  const originalPrice = Number(product.price);
+  const finalPrice = getDiscountedPrice(product);
+
+  const hasDiscount =
+  Number(product.discount) > 0 &&
+  finalPrice < originalPrice;
+
+  const discountLabel =
+  product.discount_type === "percentage"
+    ? `${product.discount}% OFF`
+    : `${currencyFormatter.format(Number(product.discount))} OFF`;
 
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
@@ -348,13 +377,29 @@ function ProductDetail({
           </span>
 
           <div className="az-detail-price">
-            {currencyFormatter.format(Number(product.price))}
+            {hasDiscount ? (
+              <div className="az-price-promotion">
+                <div className="az-price-original">
+                  {currencyFormatter.format(originalPrice)}
+                </div>
+
+                <div className="az-price-current">
+                  {currencyFormatter.format(finalPrice)}
+                </div>
+
+                <span className="az-discount-badge">
+                  {discountLabel}
+                </span>
+              </div>
+            ) : (
+              currencyFormatter.format(originalPrice)
+            )}
           </div>
 
           {!outOfStock && (
             <div className="az-product-installments">
               em até 12x de{" "}
-              {installmentValue(product.price)} sem juros
+              {installmentValue(finalPrice)} sem juros
             </div>
           )}
 
@@ -824,4 +869,3 @@ function DetailSkeleton() {
     </div>
   );
 }
-//vc parou nos comentários, continue no chatgpt

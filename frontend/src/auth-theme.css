@@ -756,3 +756,198 @@
     font-size: 0.6rem;
   }
 }
+/* =========================================================
+   BOTÕES AZNEO — PADRÃO DO PORTAL
+   ========================================================= */
+
+.az-btn {
+  min-height: 44px;
+  padding: 0.7rem 1.2rem;
+
+  background: var(--az-cyan);
+  border: 1px solid var(--az-cyan);
+  border-radius: 7px;
+
+  color: #061018;
+  font-size: 0.85rem;
+  font-weight: 700;
+
+  box-shadow: none;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.az-btn:hover {
+  background: #20bfd5;
+  border-color: #20bfd5;
+  color: #061018;
+
+  transform: none;
+  box-shadow: none;
+}
+
+.az-btn:focus,
+.az-btn:active {
+  background: var(--az-cyan);
+  border-color: var(--az-cyan);
+  color: #061018;
+  box-shadow: none;
+}
+
+.az-btn:disabled {
+  background: #26313d;
+  border-color: #26313d;
+  color: #7e8da0;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   ABAS ENTRAR / CRIAR CONTA
+   ========================================================= */
+
+.az-tab-switch {
+  display: flex;
+  gap: 6px;
+
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+
+  margin-bottom: 2rem;
+}
+
+.az-tab-btn {
+  flex: 1;
+
+  min-height: 40px;
+  padding: 0.65rem 1rem;
+
+  background: var(--az-surface-2);
+  border: 1px solid var(--az-border);
+  border-radius: 7px;
+
+  color: var(--az-gray);
+  font-size: 0.84rem;
+  font-weight: 600;
+
+  box-shadow: none;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.az-tab-btn:hover {
+  background: var(--az-surface);
+  color: var(--az-white);
+  box-shadow: none;
+}
+
+.az-tab-btn.active {
+  background: var(--az-cyan);
+  border-color: var(--az-cyan);
+  color: #061018;
+
+  box-shadow: none;
+}
+
+/* =========================================================
+   BOTÕES SECUNDÁRIOS
+   ========================================================= */
+
+.az-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+
+  min-height: 40px;
+  padding: 0.6rem 1rem;
+
+  background: var(--az-surface-2);
+  border: 1px solid var(--az-border);
+  border-radius: 7px;
+
+  color: var(--az-white);
+  font-size: 0.82rem;
+  font-weight: 600;
+
+  cursor: pointer;
+  text-decoration: none;
+
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.az-btn-secondary:hover {
+  background: var(--az-surface);
+  border-color: var(--az-cyan);
+  color: var(--az-cyan);
+}
+
+/* =========================================================
+   BOTÕES AZNEO — APARÊNCIA FIXA, SEM ANIMAÇÕES
+   ========================================================= */
+
+/* Botões principais */
+button.az-btn,
+button.btn.az-btn,
+a.az-btn {
+  background: var(--az-cyan) !important;
+  border: 1px solid var(--az-cyan) !important;
+  color: #061018 !important;
+
+  border-radius: 7px !important;
+  box-shadow: none !important;
+
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Impede qualquer alteração ao passar o mouse */
+button.az-btn:hover,
+button.az-btn:focus,
+button.az-btn:active,
+button.btn.az-btn:hover,
+button.btn.az-btn:focus,
+button.btn.az-btn:active,
+a.az-btn:hover,
+a.az-btn:focus,
+a.az-btn:active {
+  background: var(--az-cyan) !important;
+  border-color: var(--az-cyan) !important;
+  color: #061018 !important;
+
+  box-shadow: none !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Botões desabilitados */
+button.az-btn:disabled,
+button.az-btn:disabled:hover,
+button.btn.az-btn:disabled,
+button.btn.az-btn:disabled:hover {
+  background: #26313d !important;
+  border-color: #26313d !important;
+  color: #7e8da0 !important;
+
+  opacity: 1 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* Botão secundário */
+.az-btn-secondary,
+.az-btn-secondary:hover,
+.az-btn-secondary:focus,
+.az-btn-secondary:active {
+  background: var(--az-surface-2) !important;
+  border: 1px solid var(--az-border) !important;
+  color: var(--az-white) !important;
+
+  box-shadow: none !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}

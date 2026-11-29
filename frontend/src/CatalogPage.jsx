@@ -1,7 +1,9 @@
+
 import { useEffect, useMemo, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./catalog-theme.css";
 import "./address-modal.css";
+
 import bannerTeclados from "./assets/banner-teclados.png";
 import bannerMouses from "./assets/banner-mouses.png";
 import bannerHardwares from "./assets/banner-hardwares.png";
@@ -67,6 +69,39 @@ const HERO_SLIDES = [
   },
 ];
 
+function getDiscountedPrice(product) {
+  const price = Number(product?.price);
+  const discount = Number(product?.discount);
+
+  if (!Number.isFinite(price)) return 0;
+  if (!Number.isFinite(discount) || discount <= 0) return price;
+
+  if (product.discount_type === "percentage") {
+    return Math.max(0, price * (1 - discount / 100));
+  }
+
+  if (product.discount_type === "fixed") {
+    return Math.max(0, price - discount);
+  }
+
+  return price;
+}
+
+function hasProductDiscount(product) {
+  return (
+    Number(product?.discount) > 0 &&
+    getDiscountedPrice(product) < Number(product?.price)
+  );
+}
+
+function getDiscountLabel(product) {
+  if (product.discount_type === "percentage") {
+    return `${product.discount}% OFF`;
+  }
+
+  return `${currencyFormatter.format(Number(product.discount))} OFF`;
+}
+
 function splitPrice(price) {
   const formatted = currencyFormatter.format(price);
   const lastComma = formatted.lastIndexOf(",");
@@ -104,12 +139,12 @@ export default function CatalogPage({
   const [products, setProducts] = useState([]);
 
   const [page, setPage] = useState(() => {
-    const parametros = new URLSearchParams(window.location.search);
-    return Number(parametros.get("page")) || 1;
-});
+    const params = new URLSearchParams(window.location.search);
+    return Number(params.get("page")) || 1;
+  });
+
   const [totalPages, setTotalPages] = useState(0);
   const [totalProducts, setTotalProducts] = useState(0);
-
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [needsAuth, setNeedsAuth] = useState(false);
@@ -133,19 +168,6 @@ export default function CatalogPage({
     }
   };
 
-  /*
-   * CARREGA O CATÁLOGO
-   *
-   * O backend agora retorna:
-   *
-   * {
-   *   products: [],
-   *   page: 1,
-   *   limit: 15,
-   *   total: 0,
-   *   total_pages: 0
-   * }
-   */
   useEffect(() => {
     let cancelled = false;
 
@@ -164,26 +186,16 @@ export default function CatalogPage({
 
         if (cancelled) return;
 
-        /*
-         * Proteção importante:
-         * products precisa SEMPRE ser um array.
-         */
         setProducts(
-          Array.isArray(data?.products)
-            ? data.products
-            : []
+          Array.isArray(data?.products) ? data.products : []
         );
 
         setTotalPages(
-          Number.isInteger(data?.total_pages)
-            ? data.total_pages
-            : 0
+          Number.isInteger(data?.total_pages) ? data.total_pages : 0
         );
 
         setTotalProducts(
-          Number.isInteger(data?.total)
-            ? data.total
-            : 0
+          Number.isInteger(data?.total) ? data.total : 0
         );
       } catch (err) {
         if (cancelled) return;
@@ -191,15 +203,10 @@ export default function CatalogPage({
         if (err.status === 401) {
           requireAuth();
         } else {
-          setError(
-            err.message ||
-              "Erro ao carregar produtos."
-          );
+          setError(err.message || "Erro ao carregar produtos.");
         }
       } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+        if (!cancelled) setLoading(false);
       }
     }
 
@@ -208,24 +215,19 @@ export default function CatalogPage({
     return () => {
       cancelled = true;
     };
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, onRequireAuth]);
 
-  // Mantém a página atual na URL para restaurá-la após atualizar (F5).
   useEffect(() => {
-    const parametros = new URLSearchParams(window.location.search);
-    parametros.set("page", String(page));
+    const params = new URLSearchParams(window.location.search);
+    params.set("page", String(page));
 
-    const query = parametros.toString();
-    const novaUrl = `${window.location.pathname}?${query}${window.location.hash}`;
+    const query = params.toString();
+    const newUrl = `${window.location.pathname}?${query}${window.location.hash}`;
 
-    window.history.replaceState(null, "", novaUrl);
+    window.history.replaceState(null, "", newUrl);
   }, [page]);
 
-  /*
-   * BUSCA
-   */
   useEffect(() => {
     if (!searchTerm.trim()) {
       setSearchResults(null);
@@ -233,19 +235,17 @@ export default function CatalogPage({
       return;
     }
 
+    let cancelled = false;
+
     const handle = setTimeout(async () => {
       setSearching(true);
       setSearchError("");
 
       try {
-        const data = await searchProducts(
-          searchTerm.trim()
-        );
+        const data = await searchProducts(searchTerm.trim());
 
-        /*
-         * Mantém compatibilidade caso futuramente
-         * a busca também seja paginada.
-         */
+        if (cancelled) return;
+
         if (Array.isArray(data)) {
           setSearchResults(data);
         } else if (Array.isArray(data?.products)) {
@@ -254,116 +254,84 @@ export default function CatalogPage({
           setSearchResults([]);
         }
       } catch (err) {
+        if (cancelled) return;
+
         if (err.status === 404) {
           setSearchResults([]);
         } else if (err.status === 401) {
           requireAuth();
         } else {
-          setSearchError(
-            err.message ||
-              "Erro ao pesquisar produtos."
-          );
+          setSearchError(err.message || "Erro ao pesquisar produtos.");
         }
       } finally {
-        setSearching(false);
+        if (!cancelled) setSearching(false);
       }
     }, 350);
 
-    return () => clearTimeout(handle);
-
+    return () => {
+      cancelled = true;
+      clearTimeout(handle);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchTerm]);
 
-  /*
-   * MARCAS DA PÁGINA ATUAL
-   */
   const currentHero = HERO_SLIDES[heroIndex];
 
-useEffect(() => {
-  const interval = setInterval(() => {
-    setHeroIndex(
-      (current) => (current + 1) % HERO_SLIDES.length
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setHeroIndex((current) => (current + 1) % HERO_SLIDES.length);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const previousHero = () => {
+    setHeroIndex((current) =>
+      current === 0 ? HERO_SLIDES.length - 1 : current - 1
     );
-  }, 5000);
+  };
 
-  return () => clearInterval(interval);
-}, []);
+  const nextHero = () => {
+    setHeroIndex((current) => (current + 1) % HERO_SLIDES.length);
+  };
 
-const previousHero = () => {
-  setHeroIndex((current) =>
-    current === 0
-      ? HERO_SLIDES.length - 1
-      : current - 1
-  );
-};
+  const openHeroCategory = (category) => {
+    setSelectedCategory(category);
 
-const nextHero = () => {
-  setHeroIndex(
-    (current) => (current + 1) % HERO_SLIDES.length
-  );
-};
-
-const openHeroCategory = (category) => {
-  setSelectedCategory(category);
-
-  setTimeout(() => {
-    document
-      .getElementById("catalog-products")
-      ?.scrollIntoView({
+    setTimeout(() => {
+      document.getElementById("catalog-products")?.scrollIntoView({
         behavior: "smooth",
         block: "start",
       });
-  }, 50);
-};
+    }, 50);
+  };
 
-/*
- * Se houver busca ativa, usa resultado da busca.
- * Caso contrário, usa produtos da página atual.
- */
-const baseList =
-  searchResults !== null
-    ? searchResults
-    : products;
+  const baseList = searchResults !== null ? searchResults : products;
 
-  /*
-   * FILTROS E ORDENAÇÃO
-   */
   const visibleProducts = useMemo(() => {
-    let list = Array.isArray(baseList)
-      ? [...baseList]
-      : [];
+    let list = Array.isArray(baseList) ? [...baseList] : [];
 
     if (selectedCategory !== "Todos") {
-    list = list.filter(
-      (product) =>
-        product.category === selectedCategory
-  );
-}
+      list = list.filter(
+        (product) => product.category === selectedCategory
+      );
+    }
 
     if (sortBy === "price-asc") {
       list.sort(
-        (a, b) =>
-          Number(a.price) - Number(b.price)
+        (a, b) => getDiscountedPrice(a) - getDiscountedPrice(b)
       );
     }
 
     if (sortBy === "price-desc") {
       list.sort(
-        (a, b) =>
-          Number(b.price) - Number(a.price)
+        (a, b) => getDiscountedPrice(b) - getDiscountedPrice(a)
       );
     }
 
     return list;
-  }, [
-    baseList,
-    selectedCategory,
-    sortBy,
-  ]);
+  }, [baseList, selectedCategory, sortBy]);
 
-  /*
-   * VOLTA PARA O CATÁLOGO INICIAL
-   */
   const resetCatalog = () => {
     setSearchTerm("");
     setSearchResults(null);
@@ -382,34 +350,18 @@ const baseList =
     }
   };
 
-  /*
-   * TROCA DE PÁGINA
-   */
   const goToPreviousPage = () => {
     if (page <= 1 || loading) return;
 
     setPage((current) => current - 1);
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const goToNextPage = () => {
-    if (
-      page >= totalPages ||
-      loading
-    ) {
-      return;
-    }
+    if (page >= totalPages || loading) return;
 
     setPage((current) => current + 1);
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const goToPage = (pageNumber) => {
@@ -423,31 +375,15 @@ const baseList =
     }
 
     setPage(pageNumber);
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const showGrid =
-    !loading &&
-    !needsAuth &&
-    !error &&
-    products.length > 0;
+    !loading && !needsAuth && !error && products.length > 0;
 
-  /*
-   * Paginação aparece somente no catálogo normal.
-   * Durante uma pesquisa, não mostramos os controles
-   * da paginação do catálogo.
-   */
   const showPagination =
-    showGrid &&
-    searchResults === null &&
-    totalPages > 1;
+    showGrid && searchResults === null && totalPages > 1;
 
-
-      
   return (
     <div className="az-catalog">
       <div className="az-top-line" />
@@ -460,11 +396,7 @@ const baseList =
             onClick={resetCatalog}
             aria-label="Voltar ao catálogo inicial"
           >
-            <img
-              src={logo}
-              alt="AZNEO"
-              className="az-topbar-logo"
-            />
+            <img src={logo} alt="AZNEO" className="az-topbar-logo" />
           </button>
 
           <div className="az-topbar-search">
@@ -481,7 +413,6 @@ const baseList =
                 strokeWidth="2"
                 fill="none"
               />
-
               <line
                 x1="16.5"
                 y1="16.5"
@@ -498,63 +429,53 @@ const baseList =
               className="form-control"
               placeholder="O que você está procurando?"
               value={searchTerm}
-              onChange={(e) =>
-                setSearchTerm(e.target.value)
-              }
+              onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
 
-          {!loading &&
-            !error &&
-            !needsAuth && (
-              <div className="az-topbar-count mono">
-                {searching
-                  ? "BUSCANDO..."
-                  : searchResults !== null
-                  ? `${visibleProducts.length} ${
-                      visibleProducts.length === 1
-                        ? "PRODUTO"
-                        : "PRODUTOS"
-                    }`
-                  : `${totalProducts} ${
-                      totalProducts === 1
-                        ? "PRODUTO"
-                        : "PRODUTOS"
-                    }`}
-              </div>
-            )}
+          {!loading && !error && !needsAuth && (
+            <div className="az-topbar-count mono">
+              {searching
+                ? "BUSCANDO..."
+                : searchResults !== null
+                ? `${visibleProducts.length} ${
+                    visibleProducts.length === 1 ? "PRODUTO" : "PRODUTOS"
+                  }`
+                : `${totalProducts} ${
+                    totalProducts === 1 ? "PRODUTO" : "PRODUTOS"
+                  }`}
+            </div>
+          )}
 
-                      {/* ADICIONAR PRODUTO — ADMIN */}
-            {!needsAuth && onAddProduct && (
-              <button
-                type="button"
-                className="btn az-topbar-add"
-                onClick={onAddProduct}
-              >
-                + Adicionar produto
-              </button>
-            )}
+          {!needsAuth && onAddProduct && (
+            <button
+              type="button"
+              className="btn az-topbar-add"
+              onClick={onAddProduct}
+            >
+              + Adicionar produto
+            </button>
+          )}
 
-            {!needsAuth && onOpenDashboard && (
-              <button
-                type="button"
-                className="btn az-topbar-add"
-                onClick={onOpenDashboard}
-              >
-                Estatísticas
-              </button>
-            )}
+          {!needsAuth && onOpenDashboard && (
+            <button
+              type="button"
+              className="btn az-topbar-add"
+              onClick={onOpenDashboard}
+            >
+              Estatísticas
+            </button>
+          )}
 
-            {/* DASHBOARD DE CUPONS — ADMIN */}
-            {!needsAuth && onOpenCodes && (
-              <button
-                type="button"
-                className="btn az-topbar-add az-topbar-codes"
-                onClick={onOpenCodes}
-              >
-                Cupons
-              </button>
-            )}
+          {!needsAuth && onOpenCodes && (
+            <button
+              type="button"
+              className="btn az-topbar-add az-topbar-codes"
+              onClick={onOpenCodes}
+            >
+              Cupons
+            </button>
+          )}
 
           {!needsAuth && onOpenCart && (
             <button
@@ -564,39 +485,35 @@ const baseList =
               aria-label="Ver carrinho"
             >
               <img src={cartIcon} alt="" />
-
               {cartCount > 0 && (
-                <span className="az-cart-badge">
-                  {cartCount}
-                </span>
+                <span className="az-cart-badge">{cartCount}</span>
               )}
             </button>
           )}
 
           {!needsAuth && onOpenAddresses && (
             <div className="az-topbar-address-slot">
-            <button
-              type="button"
-              className="az-header-address"
-              onClick={onOpenAddresses}
-              aria-label="Escolher endereço de entrega"
-              title="Escolher endereço de entrega"
-            >
-              <span className="az-header-address-icon" aria-hidden="true">
-                ⌖
-              </span>
-              <span className="az-header-address-text">
-                <small>Enviar para</small>
-                <strong>
-                  {selectedAddress
-                    ? `${selectedAddress.city}/${selectedAddress.state}`
-                    : "Adicionar endereço"}
-                </strong>
-              </span>
-            </button>
+              <button
+                type="button"
+                className="az-header-address"
+                onClick={onOpenAddresses}
+                aria-label="Escolher endereço de entrega"
+                title="Escolher endereço de entrega"
+              >
+                <span className="az-header-address-icon" aria-hidden="true">
+                  ⌖
+                </span>
+                <span className="az-header-address-text">
+                  <small>Enviar para</small>
+                  <strong>
+                    {selectedAddress
+                      ? `${selectedAddress.city}/${selectedAddress.state}`
+                      : "Adicionar endereço"}
+                  </strong>
+                </span>
+              </button>
             </div>
           )}
-
 
           {!needsAuth && (
             <button
@@ -612,156 +529,143 @@ const baseList =
                 fill="none"
                 aria-hidden="true"
               >
-                <path d="M10 5H6.5C5.67 5 5 5.67 5 6.5V17.5C5 18.33 5.67 19 6.5 19H10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                <path d="M14 8L18 12L14 16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M9 12H18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                <path
+                  d="M10 5H6.5C5.67 5 5 5.67 5 6.5V17.5C5 18.33 5.67 19 6.5 19H10"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M14 8L18 12L14 16"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M9 12H18"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
               </svg>
               <span>Logout</span>
             </button>
           )}
         </div>
 
-        {!loading &&
-          !needsAuth &&
-          !error &&
-          products.length > 0 && (
-            <div className="az-category-row">
-              {CATEGORIES.map((category) => (
-                <button
-                  key={category}
-                  type="button"
-                  className={`az-category-button ${
-                    selectedCategory === category
-                      ? "active"
-                      : ""
-                  }`}
-                  onClick={() =>
-                    setSelectedCategory(category)
-                  }
-                >
-                  <CategoryIcon category={category} />
-                  <span>{category}</span>
-                </button>
-              ))}
-            </div>
-          )}
+        {!loading && !needsAuth && !error && products.length > 0 && (
+          <div className="az-category-row">
+            {CATEGORIES.map((category) => (
+              <button
+                key={category}
+                type="button"
+                className={`az-category-button ${
+                  selectedCategory === category ? "active" : ""
+                }`}
+                onClick={() => setSelectedCategory(category)}
+              >
+                <CategoryIcon category={category} />
+                <span>{category}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </header>
 
       <section className="az-category-hero">
-  <div
-    className="az-category-hero-slide"
-    key={currentHero.category}
-    onClick={() =>
-      openHeroCategory(currentHero.category)
-    }
-    role="button"
-    tabIndex={0}
-    onKeyDown={(e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        openHeroCategory(currentHero.category);
-      }
-    }}
-  >
-    <img
-      src={currentHero.image}
-      alt={currentHero.category}
-      className="az-category-hero-image"
-    />
-
-    <div className="az-category-hero-overlay" />
-
-    <div className="az-category-hero-content">
-      <span className="az-category-hero-kicker mono">
-        EXPLORE A CATEGORIA
-      </span>
-
-      <h1>{currentHero.title}</h1>
-
-      <p>{currentHero.subtitle}</p>
-
-      <button
-        type="button"
-        className="btn az-category-hero-button"
-        onClick={(e) => {
-          e.stopPropagation();
-          openHeroCategory(currentHero.category);
-        }}
-      >
-        {currentHero.buttonText}
-        <span>→</span>
-      </button>
-    </div>
-  </div>
-
-  <button
-    type="button"
-    className="az-hero-arrow az-hero-arrow-left"
-    onClick={previousHero}
-    aria-label="Banner anterior"
-  >
-    ‹
-  </button>
-
-  <button
-    type="button"
-    className="az-hero-arrow az-hero-arrow-right"
-    onClick={nextHero}
-    aria-label="Próximo banner"
-  >
-    ›
-  </button>
-
-  <div className="az-hero-dots">
-    {HERO_SLIDES.map((slide, index) => (
-      <button
-        key={slide.category}
-        type="button"
-        className={`az-hero-dot ${
-          index === heroIndex ? "active" : ""
-        }`}
-        onClick={(e) => {
-          e.stopPropagation();
-          setHeroIndex(index);
-        }}
-        aria-label={`Mostrar ${slide.category}`}
-      />
-    ))}
-  </div>
-</section>
-
-      <main
-          className="az-catalog-main"
-          id="catalog-products"
+        <div
+          className="az-category-hero-slide"
+          key={currentHero.category}
+          onClick={() => openHeroCategory(currentHero.category)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              openHeroCategory(currentHero.category);
+            }
+          }}
         >
+          <img
+            src={currentHero.image}
+            alt={currentHero.category}
+            className="az-category-hero-image"
+          />
+
+          <div className="az-category-hero-overlay" />
+
+          <div className="az-category-hero-content">
+            <span className="az-category-hero-kicker mono">
+              EXPLORE A CATEGORIA
+            </span>
+            <h1>{currentHero.title}</h1>
+            <p>{currentHero.subtitle}</p>
+
+            <button
+              type="button"
+              className="btn az-category-hero-button"
+              onClick={(e) => {
+                e.stopPropagation();
+                openHeroCategory(currentHero.category);
+              }}
+            >
+              {currentHero.buttonText}
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="az-hero-arrow az-hero-arrow-left"
+          onClick={previousHero}
+          aria-label="Banner anterior"
+        >
+          ‹
+        </button>
+
+        <button
+          type="button"
+          className="az-hero-arrow az-hero-arrow-right"
+          onClick={nextHero}
+          aria-label="Próximo banner"
+        >
+          ›
+        </button>
+
+        <div className="az-hero-dots">
+          {HERO_SLIDES.map((slide, index) => (
+            <button
+              key={slide.category}
+              type="button"
+              className={`az-hero-dot ${
+                index === heroIndex ? "active" : ""
+              }`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setHeroIndex(index);
+              }}
+              aria-label={`Mostrar ${slide.category}`}
+            />
+          ))}
+        </div>
+      </section>
+
+      <main className="az-catalog-main" id="catalog-products">
         <div className="az-catalog-heading">
-          <h1 className="az-catalog-title">
-            Todos os produtos
-          </h1>
+          <h1 className="az-catalog-title">Todos os produtos</h1>
 
-          {!loading &&
-            !needsAuth &&
-            !error &&
-            products.length > 0 && (
-              <select
-                className="form-control az-sort-select"
-                value={sortBy}
-                onChange={(e) =>
-                  setSortBy(e.target.value)
-                }
-              >
-                <option value="relevance">
-                  Mais relevantes
-                </option>
-
-                <option value="price-asc">
-                  Menor preço
-                </option>
-
-                <option value="price-desc">
-                  Maior preço
-                </option>
-              </select>
-            )}
+          {!loading && !needsAuth && !error && products.length > 0 && (
+            <select
+              className="form-control az-sort-select"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+            >
+              <option value="relevance">Mais relevantes</option>
+              <option value="price-asc">Menor preço</option>
+              <option value="price-desc">Maior preço</option>
+            </select>
+          )}
         </div>
 
         {loading && <ProductGridSkeleton />}
@@ -770,15 +674,11 @@ const baseList =
           <div className="az-catalog-state">
             <div className="az-empty-state">
               <p className="az-sub mb-3">
-                Você precisa entrar na sua conta
-                para ver o catálogo.
+                Você precisa entrar na sua conta para ver o catálogo.
               </p>
 
               {onRequireAuth && (
-                <button
-                  className="btn az-btn"
-                  onClick={onRequireAuth}
-                >
+                <button className="btn az-btn" onClick={onRequireAuth}>
                   Ir para o login
                 </button>
               )}
@@ -786,69 +686,44 @@ const baseList =
           </div>
         )}
 
-        {!loading &&
-          !needsAuth &&
-          error && (
-            <div className="az-catalog-state">
-              <div className="az-error-box mono">
-                {error}
-              </div>
-            </div>
-          )}
-
-        {!loading &&
-          !needsAuth &&
-          !error &&
-          products.length === 0 && (
-            <div className="az-catalog-state">
-              <p className="az-sub mb-0">
-                Nenhum produto cadastrado ainda.
-              </p>
-            </div>
-          )}
-
-        {showGrid && searchError && (
+        {!loading && !needsAuth && error && (
           <div className="az-catalog-state">
-            <div className="az-error-box mono">
-              {searchError}
-            </div>
+            <div className="az-error-box mono">{error}</div>
           </div>
         )}
 
-        {showGrid &&
-          !searchError &&
-          visibleProducts.length === 0 && (
-            <div className="az-catalog-state">
-              <p className="az-sub mb-0">
-                Nenhum produto encontrado para
-                essa busca.
-              </p>
-            </div>
-          )}
+        {!loading && !needsAuth && !error && products.length === 0 && (
+          <div className="az-catalog-state">
+            <p className="az-sub mb-0">Nenhum produto cadastrado ainda.</p>
+          </div>
+        )}
 
-        {showGrid &&
-          !searchError &&
-          visibleProducts.length > 0 && (
-            <div className="az-product-grid">
-              {visibleProducts.map(
-                (product) => (
-                  <ProductCard
-                    key={
-                      product.id_product ??
-                      product.barcode
-                    }
-                    product={product}
-                    onSelect={
-                      onProductSelect
-                    }
-                    onCartChange={
-                      onCartChange
-                    }
-                  />
-                )
-              )}
-            </div>
-          )}
+        {showGrid && searchError && (
+          <div className="az-catalog-state">
+            <div className="az-error-box mono">{searchError}</div>
+          </div>
+        )}
+
+        {showGrid && !searchError && visibleProducts.length === 0 && (
+          <div className="az-catalog-state">
+            <p className="az-sub mb-0">
+              Nenhum produto encontrado para essa busca.
+            </p>
+          </div>
+        )}
+
+        {showGrid && !searchError && visibleProducts.length > 0 && (
+          <div className="az-product-grid">
+            {visibleProducts.map((product) => (
+              <ProductCard
+                key={product.id_product ?? product.barcode}
+                product={product}
+                onSelect={onProductSelect}
+                onCartChange={onCartChange}
+              />
+            ))}
+          </div>
+        )}
 
         {showPagination && (
           <div className="az-pagination">
@@ -862,35 +737,27 @@ const baseList =
             </button>
 
             <div className="az-pagination-pages">
-              {Array.from(
-                { length: totalPages },
-                (_, index) => index + 1
-              ).map((pageNumber) => (
-                <button
-                  type="button"
-                  key={pageNumber}
-                  className={`az-pagination-number ${
-                    page === pageNumber
-                      ? "active"
-                      : ""
-                  }`}
-                  onClick={() =>
-                    goToPage(pageNumber)
-                  }
-                  disabled={loading}
-                >
-                  {pageNumber}
-                </button>
-              ))}
+              {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+                (pageNumber) => (
+                  <button
+                    type="button"
+                    key={pageNumber}
+                    className={`az-pagination-number ${
+                      page === pageNumber ? "active" : ""
+                    }`}
+                    onClick={() => goToPage(pageNumber)}
+                    disabled={loading}
+                  >
+                    {pageNumber}
+                  </button>
+                )
+              )}
             </div>
 
             <button
               type="button"
               className="az-pagination-btn"
-              disabled={
-                page === totalPages ||
-                loading
-              }
+              disabled={page === totalPages || loading}
               onClick={goToNextPage}
             >
               Próxima →
@@ -990,46 +857,31 @@ function CategoryIcon({ category }) {
   );
 }
 
-function ProductCard({
-  product,
-  onSelect,
-  onCartChange,
-}) {
-  const outOfStock =
-    Number(product.stock) <= 0;
+function ProductCard({ product, onSelect, onCartChange }) {
+  const outOfStock = Number(product.stock) <= 0;
+  const lowStock = !outOfStock && Number(product.stock) <= 3;
 
-  const lowStock =
-    !outOfStock &&
-    Number(product.stock) <= 3;
+  const originalPrice = Number(product.price);
+  const finalPrice = getDiscountedPrice(product);
+  const hasDiscount = hasProductDiscount(product);
 
-  const { integerPart, cents } =
-    splitPrice(Number(product.price));
+  const originalParts = splitPrice(originalPrice);
+  const finalParts = splitPrice(finalPrice);
 
-  const [adding, setAdding] =
-    useState(false);
+  const [adding, setAdding] = useState(false);
 
-  const clickable = Boolean(
-    product.slug && onSelect
-  );
+  const clickable = Boolean(product.slug && onSelect);
 
   const handleAddToCart = async (e) => {
     e.stopPropagation();
-
     setAdding(true);
 
     try {
-      const cart = await addToCart(
-        product.id_product,
-        1
-      );
-
-      if (onCartChange) {
-        onCartChange(cart);
-      }
+      const cart = await addToCart(product.id_product, 1);
+      onCartChange?.(cart);
     } catch (err) {
       window.alert(
-        err.message ||
-          "Não foi possível adicionar o produto ao carrinho."
+        err.message || "Não foi possível adicionar o produto ao carrinho."
       );
     } finally {
       setAdding(false);
@@ -1039,10 +891,7 @@ function ProductCard({
   const handleKeyDown = (e) => {
     if (!clickable) return;
 
-    if (
-      e.key === "Enter" ||
-      e.key === " "
-    ) {
+    if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       onSelect(product.slug);
     }
@@ -1050,33 +899,16 @@ function ProductCard({
 
   return (
     <div
-      className={`az-product-card ${
-        clickable ? "clickable" : ""
-      }`}
-      onClick={
-        clickable
-          ? () =>
-              onSelect(product.slug)
-          : undefined
-      }
+      className={`az-product-card ${clickable ? "clickable" : ""}`}
+      onClick={clickable ? () => onSelect(product.slug) : undefined}
       onKeyDown={handleKeyDown}
-      role={
-        clickable
-          ? "button"
-          : undefined
-      }
-      tabIndex={
-        clickable
-          ? 0
-          : undefined
-      }
+      role={clickable ? "button" : undefined}
+      tabIndex={clickable ? 0 : undefined}
     >
       <div className="az-product-image-wrap">
         {product.image_url ? (
           <img
-            src={resolveImageUrl(
-              product.image_url
-            )}
+            src={resolveImageUrl(product.image_url)}
             alt={product.product_name}
             className="az-product-image"
           />
@@ -1086,15 +918,18 @@ function ProductCard({
           </div>
         )}
 
+        {hasDiscount && (
+          <span className="az-product-discount-badge mono">
+            {getDiscountLabel(product)}
+          </span>
+        )}
+
         <span
           className={`az-stock-badge mono ${
             outOfStock ? "out" : ""
-          } ${
-            lowStock ? "low" : ""
-          }`}
+          } ${lowStock ? "low" : ""}`}
         >
           <span className="az-stock-dot" />
-
           {outOfStock
             ? "ESGOTADO"
             : `${product.stock} EM ESTOQUE`}
@@ -1102,41 +937,41 @@ function ProductCard({
       </div>
 
       <div className="az-product-info">
-        <div className="az-product-brand mono">
-          {product.brand}
-        </div>
+        <div className="az-product-brand mono">{product.brand}</div>
 
-        <h3 className="az-product-name">
-          {product.product_name}
-        </h3>
+        <h3 className="az-product-name">{product.product_name}</h3>
 
-        <p className="az-product-desc">
-          {product.description}
-        </p>
+        <p className="az-product-desc">{product.description}</p>
 
         <div className="az-product-price-block">
-          <div className="az-product-price">
-            <span>{integerPart}</span>
-            <sup>{cents}</sup>
-          </div>
+          {hasDiscount ? (
+            <>
+              <div className="az-product-price-original">
+                {currencyFormatter.format(originalPrice)}
+              </div>
+
+              <div className="az-product-price az-product-price-discount">
+                <span>{finalParts.integerPart}</span>
+                <sup>{finalParts.cents}</sup>
+              </div>
+            </>
+          ) : (
+            <div className="az-product-price">
+              <span>{originalParts.integerPart}</span>
+              <sup>{originalParts.cents}</sup>
+            </div>
+          )}
 
           {!outOfStock && (
             <div className="az-product-installments">
-              em até 12x de{" "}
-              {installmentValue(
-                Number(product.price)
-              )}{" "}
-              sem juros
+              em até 12x de {installmentValue(finalPrice)} sem juros
             </div>
           )}
         </div>
 
         <button
           className="btn az-btn az-product-btn"
-          disabled={
-            outOfStock ||
-            adding
-          }
+          disabled={outOfStock || adding}
           onClick={handleAddToCart}
         >
           {outOfStock
@@ -1153,15 +988,9 @@ function ProductCard({
 function ProductGridSkeleton() {
   return (
     <div className="az-product-grid">
-      {Array.from({
-        length: PRODUCTS_PER_PAGE,
-      }).map((_, i) => (
-        <div
-          className="az-product-card az-skeleton"
-          key={i}
-        >
+      {Array.from({ length: PRODUCTS_PER_PAGE }).map((_, i) => (
+        <div className="az-product-card az-skeleton" key={i}>
           <div className="az-product-image-wrap az-skeleton-block" />
-
           <div className="az-product-info">
             <div className="az-skeleton-line short" />
             <div className="az-skeleton-line" />

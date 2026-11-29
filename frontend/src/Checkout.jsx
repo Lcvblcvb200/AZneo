@@ -596,12 +596,6 @@ export default function Checkout({
               maxLength={50}
             />
 
-            {coupon.trim() && (
-              <small className="az-checkout-muted">
-                O cupom será validado pelo backend ao criar o pedido.
-              </small>
-            )}
-
             <div className="az-checkout-total">
               <span>Total antes do desconto</span>
               <strong>{formatMoney(estimatedTotal)}</strong>

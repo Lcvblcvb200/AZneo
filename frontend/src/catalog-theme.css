@@ -3156,3 +3156,112 @@
 .az-admin-codes-header button {
     min-height: 38px;
 }
+.az-price-promotion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.az-price-original {
+  color: var(--az-gray);
+  font-size: 0.95rem;
+  text-decoration: line-through;
+}
+
+.az-price-current {
+  color: var(--az-stock-ok);
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.az-discount-badge {
+  display: inline-block;
+  padding: 4px 9px;
+  border: 1px solid var(--az-stock-ok);
+  border-radius: 4px;
+  color: var(--az-stock-ok);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* =====================================================
+   PREÇO PROMOCIONAL NO CATÁLOGO
+   ===================================================== */
+
+.az-product-price-original {
+  color: var(--az-gray);
+  font-size: 0.82rem;
+  text-decoration: line-through;
+  margin-bottom: 5px;
+}
+
+.az-product-price-discount {
+  color: var(--az-stock-ok) !important;
+}
+
+.az-product-discount-badge {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  z-index: 2;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 5px 9px;
+  border: 1px solid rgba(52, 217, 160, 0.55);
+  border-radius: 5px;
+
+  background: rgba(8, 18, 20, 0.92);
+  color: var(--az-stock-ok);
+
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.az-product-price-block {
+  min-height: 75px;
+}
+/* DESCONTO NO CARRINHO */
+
+.az-cart-discount {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.az-cart-original-price {
+  color: var(--az-gray);
+  font-size: 0.78rem;
+  text-decoration: line-through;
+}
+
+.az-cart-discount-badge {
+  display: inline-block;
+  padding: 3px 7px;
+  border-radius: 3px;
+  background: rgba(52, 217, 160, 0.12);
+  border: 1px solid rgba(52, 217, 160, 0.35);
+  color: var(--az-stock-ok);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.az-cart-current-price {
+  color: var(--az-white);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.az-cart-current-price span {
+  color: var(--az-gray);
+  font-size: 0.75rem;
+  font-weight: 400;
+}

@@ -33,10 +33,8 @@ export default function CartPage({
 
     try {
       const data = await getCart();
-
       setCart(data);
       onCartChange?.(data);
-
     } catch (err) {
       if (err.status === 401) {
         onRequireAuth?.();
@@ -50,7 +48,6 @@ export default function CartPage({
 
   useEffect(() => {
     loadCart();
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -62,10 +59,8 @@ export default function CartPage({
 
     try {
       const data = await updateCartItem(itemId, quantity);
-
       setCart(data);
       onCartChange?.(data);
-
     } catch (err) {
       if (err.status === 401) {
         onRequireAuth?.();
@@ -83,10 +78,8 @@ export default function CartPage({
 
     try {
       const data = await removeCartItem(itemId);
-
       setCart(data);
       onCartChange?.(data);
-
     } catch (err) {
       if (err.status === 401) {
         onRequireAuth?.();
@@ -106,7 +99,6 @@ export default function CartPage({
 
   const handleCheckout = () => {
     if (hasInvalidItems || pendingItemId !== null) return;
-
     onCheckout?.();
   };
 
@@ -151,7 +143,6 @@ export default function CartPage({
 
         {!loading && !error && items.length === 0 && (
           <div className="az-catalog-state">
-
             <div className="az-empty-state">
 
               <img
@@ -173,12 +164,10 @@ export default function CartPage({
               </button>
 
             </div>
-
           </div>
         )}
 
         {!loading && !error && items.length > 0 && (
-
           <div className="az-cart-layout">
 
             <div className="az-cart-items">
@@ -238,13 +227,10 @@ export default function CartPage({
               </button>
 
             </div>
-
           </div>
-
         )}
 
       </main>
-
     </div>
   );
 }
@@ -300,6 +286,48 @@ function getItemStatus(item) {
 
 
 // =====================================================
+// INFORMAÇÕES DO DESCONTO
+// =====================================================
+
+function getDiscountInfo(item) {
+  const product = item?.product;
+
+  if (!product) return null;
+
+  const originalPrice = Number(product.price);
+  const unitPrice = Number(item.unit_price);
+  const discount = Number(product.discount);
+
+  if (
+    !Number.isFinite(originalPrice) ||
+    !Number.isFinite(unitPrice) ||
+    !Number.isFinite(discount) ||
+    discount <= 0 ||
+    originalPrice <= 0 ||
+    unitPrice >= originalPrice
+  ) {
+    return null;
+  }
+
+  if (product.discount_type === "percentage") {
+    return {
+      label: `${discount}% OFF`,
+      originalPrice
+    };
+  }
+
+  if (product.discount_type === "fixed") {
+    return {
+      label: `${currencyFormatter.format(discount)} OFF`,
+      originalPrice
+    };
+  }
+
+  return null;
+}
+
+
+// =====================================================
 // ITEM DO CARRINHO
 // =====================================================
 
@@ -310,11 +338,12 @@ function CartItemRow({
   onRemove
 }) {
   const product = item.product;
-
   const status = getItemStatus(item);
+  const discountInfo = getDiscountInfo(item);
 
-  const subtotal =
-    Number(item.unit_price) * Number(item.quantity);
+  const unitPrice = Number(item.unit_price) || 0;
+  const quantity = Number(item.quantity) || 0;
+  const subtotal = unitPrice * quantity;
 
   const canChangeQuantity =
     !status.invalid && !pending;
@@ -353,12 +382,28 @@ function CartItemRow({
           {product?.product_name || "Produto indisponível"}
         </div>
 
-        <div className="az-cart-item-unit-price">
-          {currencyFormatter.format(
-            Number(item.unit_price) || 0
-          )}{" "}
-          un.
-        </div>
+        {discountInfo ? (
+          <div className="az-cart-price-area">
+
+            <span className="az-cart-original-price">
+              {currencyFormatter.format(discountInfo.originalPrice)}
+            </span>
+
+            <span className="az-cart-discount-badge">
+              {discountInfo.label}
+            </span>
+
+            <div className="az-cart-discounted-price">
+              {currencyFormatter.format(unitPrice)}
+              <span> un.</span>
+            </div>
+
+          </div>
+        ) : (
+          <div className="az-cart-item-unit-price">
+            {currencyFormatter.format(unitPrice)} un.
+          </div>
+        )}
 
         <div
           className={`az-cart-item-status ${status.type}`}
@@ -374,10 +419,10 @@ function CartItemRow({
           type="button"
           className="az-qty-btn"
           disabled={
-            !canChangeQuantity || item.quantity <= 1
+            !canChangeQuantity || quantity <= 1
           }
           onClick={() =>
-            onQuantityChange(item.quantity - 1)
+            onQuantityChange(quantity - 1)
           }
           aria-label="Diminuir quantidade"
         >
@@ -385,18 +430,17 @@ function CartItemRow({
         </button>
 
         <span className="mono">
-          {item.quantity}
+          {quantity}
         </span>
 
         <button
           type="button"
           className="az-qty-btn"
           disabled={
-            !canChangeQuantity ||
-            item.quantity >= stock
+            !canChangeQuantity || quantity >= stock
           }
           onClick={() =>
-            onQuantityChange(item.quantity + 1)
+            onQuantityChange(quantity + 1)
           }
           aria-label="Aumentar quantidade"
         >
