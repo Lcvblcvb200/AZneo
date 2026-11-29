@@ -2,9 +2,10 @@ from fastapi import HTTPException, UploadFile
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from slugify import slugify
-from backend.app.models.models import Product, Item_Cart
+from backend.app.models.models import Product
 from backend.app.storage.storage_service import StorageService
 import math
+from decimal import Decimal
 
 class ProductService:
     def __init__(self, session: Session):
@@ -39,7 +40,7 @@ class ProductService:
 
     def get_product_by_name(self, name: str) -> list[Product]:
         search = f"%{name}%"
-        queryproduct = self.session.query(Product).filter(Product.product_name.ilike(search)).all()
+        queryproduct = self.session.query(Product).filter(Product.product_name.ilike(search)).filter(Product.is_active == True)
         if not queryproduct:
             raise HTTPException(status_code=404, detail="Product Not Found")
         return queryproduct
@@ -50,7 +51,7 @@ class ProductService:
             raise HTTPException(status_code=404, detail="Product Not Found")
         return queryproduct
 
-    def update_product(self, product_id: int, name: str | None = None, description: str | None = None, brand: str | None = None, price: float | None = None, image_url: UploadFile | None = None, stock: int | None = None, barcode: str | None = None, category: str | None = None) -> Product:
+    def update_product(self, product_id: int, name: str | None = None, description: str | None = None, brand: str | None = None, price: float | None = None, image_url: UploadFile | None = None, stock: int | None = None, barcode: str | None = None, category: str | None = None, discount: int | None = None, discount_type: str | None = None) -> Product:
         queryproduct = self.session.query(Product).filter(Product.id_product == product_id).first()
         if not queryproduct:
             raise HTTPException(status_code=404, detail="Product Not Found")
@@ -79,6 +80,39 @@ class ProductService:
             queryproduct.barcode = barcode
         if category is not None:
             queryproduct.category = category
+        if discount is not None:
+            if discount == 0:
+                queryproduct.discount = None
+                queryproduct.discount_type = None
+
+            else:
+                if discount < 0:
+                    raise HTTPException(
+                        status_code=400,
+                        detail="Invalid Discount Value"
+                    )
+
+                if discount_type not in ["percentage", "fixed"]:
+                    raise HTTPException(
+                        status_code=400,
+                        detail="Invalid Discount Type"
+                    )
+
+                if discount_type == "percentage" and discount > 100:
+                    raise HTTPException(
+                        status_code=400,
+                        detail="Percentage Discount Cannot Exceed 100"
+                    )
+
+                if discount_type == "fixed" and discount >= queryproduct.price:
+                    raise HTTPException(
+                        status_code=400,
+                        detail="Fixed Discount Cannot Exceed Product Price"
+                    )
+
+                queryproduct.discount = discount
+                queryproduct.discount_type = discount_type
+
 
         self.session.commit()
         self.session.refresh(queryproduct)

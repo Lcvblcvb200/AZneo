@@ -38,9 +38,9 @@ def view_product_by_slug(slug: str, session: Session = Depends(getsession), user
     }
 
 @productroute.put("/update/{product_id}", response_model=ProductOut)
-def update_product(product_id: int, name: str | None = Form(None), description: str | None = Form(None), brand: str | None = Form(None), price: float | None = Form(None), stock: int | None = Form(None), image: UploadFile | None = File(None), barcode: str | None = Form(None), category: str | None = Form(None), session: Session = Depends(getsession), user: User = Depends(is_admin)):
+def update_product(product_id: int, name: str | None = Form(None), description: str | None = Form(None), brand: str | None = Form(None), price: float | None = Form(None), stock: int | None = Form(None), image: UploadFile | None = File(None), barcode: str | None = Form(None), category: str | None = Form(None), discount: int | None = Form(None), discount_type: str | None = Form(None), session: Session = Depends(getsession), user: User = Depends(is_admin)):
     updated_product = ProductService(session)
-    product_updated = updated_product.update_product(product_id, name, description, brand, price, image, stock, barcode, category)
+    product_updated = updated_product.update_product(product_id, name, description, brand, price, image, stock, barcode, category, discount, discount_type)
     return product_updated 
 
 @productroute.delete("/delete/{product_id}")

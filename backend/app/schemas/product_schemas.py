@@ -1,6 +1,7 @@
 from pydantic import BaseModel, ConfigDict, field_validator
 from backend.app.schemas.comment_schemas import CommentPagination
 from backend.app.storage.storage_service import StorageService
+from typing import Literal
 
 
 class ProductOut(BaseModel):
@@ -11,8 +12,11 @@ class ProductOut(BaseModel):
     price: float
     stock: int
     image_url: str | None = None
+    barcode: str | None = None
     slug: str
     category: str
+    discount: int | None = None
+    discount_type: Literal["percentage", "fixed"] | None = None
     is_active: bool
 
     model_config = ConfigDict(from_attributes=True)
