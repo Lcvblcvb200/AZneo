@@ -9,7 +9,7 @@ class OrderService:
     def __init__(self, session: Session):
         self.session = session
 
-    def checkout(self, id_user: int, id_address: int, coupon_code: str | None) -> Order:
+    def checkout(self, id_user: int, id_address: int, coupon_code: str | None, payment_method: str) -> Order:
         user = self.session.query(User).filter(User.id_user == id_user).first()
         if not user:
             raise HTTPException(status_code=404, detail="User Not Found")
@@ -68,7 +68,7 @@ class OrderService:
         if not address: 
             raise HTTPException(status_code=404, detail="Address Not Found")
         
-        shipping_address = {"cep": address.cep, "logradouro": address.logradouro, "number": address.number, "complement": address.complement, "neighborhood": address.neighborhood, "city": address.city, "state": address.state}
+        shipping_address = {"cep": address.cep, "Rua/Avenida": address.rua, "número": address.number, "bairro/vizinhança": address.neighborhood, "cidade": address.city, "estado": address.state}
 
         if user.role == "company":
             doc = self.session.query(UserCompany).filter(UserCompany.id_user == id_user).first()
@@ -119,6 +119,8 @@ class OrderService:
 
         order = Order(id_user, id_address, user.name, user.email, document, iscompany, subtotal, items, shipping_cost, total_price, shipping_address, coupon_code, discount_amount, id_code=id_code)
 
+        order.payment_method = payment_method
+
         self.session.add(order)
         self.session.flush()
 
@@ -146,6 +148,9 @@ class OrderService:
             order_item = Item_Order(id_order=order.id_order, id_product=product.id_product, product_name=product.product_name, quantity=item.quantity, unit_price=original_price, unit_discount=unit_discount, total_price=final_price * item.quantity)
 
             self.session.add(order_item)
+
+        for cart_item in list(cart.items):
+            self.session.delete(cart_item)
 
         self.session.commit()
         self.session.refresh(order)

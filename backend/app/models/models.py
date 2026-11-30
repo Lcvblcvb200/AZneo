@@ -47,19 +47,17 @@ class Address(Base):
     id_address = Column("id_address", Integer, primary_key=True, nullable=False, autoincrement=True)
     id_user = Column("id_user", Integer, ForeignKey("users.id_user"), nullable=False)
     cep = Column("cep", String, nullable=False)
-    logradouro = Column("logradouro", String, nullable=False)
+    rua = Column("rua", String, nullable=False)
     number = Column("number", String, nullable=False)
-    complement = Column("complement", String, nullable=True)
     neighborhood = Column("neighborhood", String, nullable=False)
     city = Column("city", String, nullable=False)
     state = Column("state", String, nullable=False)
 
-    def __init__(self, id_user, cep, logradouro, number, complement, neighborhood, city, state):
+    def __init__(self, id_user, cep, rua, number, neighborhood, city, state):
             self.id_user = id_user
             self.cep = cep
-            self.logradouro = logradouro
+            self.rua = rua
             self.number = number
-            self.complement = complement
             self.neighborhood = neighborhood
             self.city = city
             self.state = state
@@ -158,13 +156,14 @@ class Order(Base):
      total_items = Column("total_items", Integer, nullable=False)
      shipping_cost = Column("shipping_cost", Numeric(10, 2), nullable=False)
      shipping_address = Column(JSONB, nullable=False)
+     payment_method = Column("payment_method", String, nullable=False)
      created_at = Column("created_at", DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
      total_price = Column("total_price", Numeric(10, 2), nullable=False)
      coupon_code = Column("coupon_code", String, nullable=True)
      discount_amount = Column("discount_amount", Numeric(10, 2), nullable=False, default=0)
-     status = Column("status", String, nullable=False, default="Pendente")
+     status = Column("status", String, nullable=False, default="Aprovado")
 
-     def __init__(self, id_user, id_address, contact_name, contact_email, contact_document, is_company, subtotal, total_items, shipping_cost, total_price, shipping_address, coupon_code=None, discount_amount=0, status="Pendente", id_code=None):
+     def __init__(self, id_user, id_address, contact_name, contact_email, contact_document, is_company, subtotal, total_items, shipping_cost, total_price, shipping_address, payment_method, coupon_code=None, discount_amount=0,status="Pendente", id_code=None):
                self.id_user = id_user
                self.id_address = id_address
                self.contact_name = contact_name
@@ -176,6 +175,7 @@ class Order(Base):
                self.shipping_cost = shipping_cost
                self.total_price = total_price
                self.shipping_address = shipping_address
+               self.payment_method = payment_method
                self.coupon_code = coupon_code
                self.discount_amount = discount_amount
                self.status = status

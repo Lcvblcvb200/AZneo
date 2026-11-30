@@ -186,7 +186,8 @@ export default function Checkout({
     try {
       const created = await createOrder(
         activeAddress.id_address,
-        coupon.trim() || null
+        coupon.trim() || null,
+        paymentMethod
       );
 
       setOrder(created);
@@ -216,23 +217,8 @@ export default function Checkout({
 
           <h1>Preparando seu checkout</h1>
 
-          <p>
-            Estamos organizando as informações do seu pedido.
-            Só mais um instante...
-          </p>
-
           <div className="az-loading-progress">
             <span></span>
-          </div>
-
-          <div className="az-loading-status">
-            <span className="az-loading-dot"></span>
-            CARREGANDO INFORMAÇÕES
-          </div>
-
-          <div className="az-loading-security">
-            <span>✓</span>
-            Ambiente seguro AZNEO
           </div>
         </section>
       </main>
@@ -400,7 +386,7 @@ export default function Checkout({
                 {activeAddress ? (
                   <div className="az-checkout-address-value">
                     <strong>
-                      {activeAddress.logradouro}, {activeAddress.number}
+                      {activeAddress.rua}, {activeAddress.number}
                     </strong>
 
                     <span>
@@ -410,9 +396,6 @@ export default function Checkout({
 
                     <span>
                       CEP {activeAddress.cep}
-                      {activeAddress.complement
-                        ? ` • ${activeAddress.complement}`
-                        : ""}
                     </span>
                   </div>
                 ) : (

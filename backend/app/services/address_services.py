@@ -17,8 +17,8 @@ class AddressService:
             .all()
             )
 
-    def create_address(self, id_user: int, cep: str, logradouro: str, number: str, complement: str, neighborhood: str, city: str, state: str):
-        address = Address(id_user, cep, logradouro, number, complement, neighborhood, city, state.upper())
+    def create_address(self, id_user: int, cep: str, rua: str, number: str, neighborhood: str, city: str, state: str):
+        address = Address(id_user, cep, rua, number, neighborhood, city, state.upper())
 
         self.session.add(address)
         self.session.commit()

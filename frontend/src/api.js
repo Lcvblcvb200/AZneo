@@ -313,14 +313,18 @@ export function createAddress(data) {
   });
 }
 
-export function createOrder(idAddress, couponCode = null) {
+export function createOrder(id_address, coupon_code, payment_method) {
   const token = getAccessToken();
+
   return request("/orders/checkout", {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}` },
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
     body: JSON.stringify({
-      id_address: idAddress,
-      coupon_code: couponCode || null,
+      id_address,
+      coupon_code,
+      payment_method,
     }),
   });
 }

@@ -5,9 +5,8 @@ import "./address-modal.css";
 
 const emptyAddress = {
   cep: "",
-  logradouro: "",
+  rua: "",
   number: "",
-  complement: "",
   neighborhood: "",
   city: "",
   state: "",
@@ -87,9 +86,8 @@ export default function AddressModal({
     try {
       const address = await createAddress({
         cep: form.cep.replace(/\D/g, ""),
-        logradouro: form.logradouro.trim(),
+        rua: form.rua.trim(),
         number: form.number.trim(),
-        complement: form.complement.trim() || null,
         neighborhood: form.neighborhood.trim(),
         city: form.city.trim(),
         state: form.state.trim().toUpperCase(),
@@ -179,7 +177,7 @@ export default function AddressModal({
 
                       <div className="az-address-info">
                         <strong>
-                          {address.logradouro}, {address.number}
+                          {address.rua}, {address.number}
                         </strong>
 
                         <span>
@@ -189,9 +187,6 @@ export default function AddressModal({
 
                         <small>CEP: {address.cep}</small>
 
-                        {address.complement && (
-                          <small>{address.complement}</small>
-                        )}
                       </div>
                     </label>
                   ))}
@@ -227,9 +222,8 @@ export default function AddressModal({
               <div className="az-address-form">
                 {[
                   ["cep", "CEP", "00000-000"],
-                  ["logradouro", "Rua / Avenida", "Nome da rua"],
+                  ["rua", "Rua / Avenida", "Nome da rua"],
                   ["number", "Número", "123"],
-                  ["complement", "Complemento", "Opcional"],
                   ["neighborhood", "Bairro", "Seu bairro"],
                   ["city", "Cidade", "Sua cidade"],
                   ["state", "Estado (UF)", "RJ"],

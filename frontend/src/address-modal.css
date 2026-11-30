@@ -198,8 +198,7 @@
   color: #718294;
 }
 
-.az-address-field-logradouro,
-.az-address-field-complement {
+.az-address-field-rua{
   grid-column: span 2;
 }
 
@@ -261,8 +260,7 @@
     grid-template-columns: 1fr;
   }
 
-  .az-address-field-logradouro,
-  .az-address-field-complement {
+  .az-address-field-rua{
     grid-column: span 1;
   }
 

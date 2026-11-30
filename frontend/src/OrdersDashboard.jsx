@@ -206,21 +206,16 @@ export default function OrdersDashboard({ onBack }) {
                 key={order.id_order}
               >
                 <div className="az-orders-card-top">
-                  <div>
-                    <span className="az-orders-label">
-                      NÚMERO DO PEDIDO
-                    </span>
-                    <strong className="az-orders-number">
-                      #{order.id_order}
-                    </strong>
-                  </div>
-
                   <span
                     className={`az-orders-status ${getStatusClass(
                       order.status
                     )}`}
                   >
                     {order.status}
+                  </span>
+
+                  <span className="az-orders-status pending">
+                    Entrega: Pendente
                   </span>
                 </div>
 
