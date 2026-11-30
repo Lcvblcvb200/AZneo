@@ -337,3 +337,18 @@ export function getAdminDashboard(period = "30d") {
     }
   );
 }
+
+export function getMyOrders(page = 1, limit = 15) {
+  const token = getAccessToken();
+
+  const query = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+
+  return request(`/orders/view?${query.toString()}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}

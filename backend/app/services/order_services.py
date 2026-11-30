@@ -1,7 +1,9 @@
 from fastapi import HTTPException
 from sqlalchemy.orm import Session, joinedload
-from backend.app.models.models import Order, Item_Order, Cart, Item_Cart, Product, Address, User, UserCompany, Codes
+from backend.app.models.models import Order, Item_Order, Cart, Item_Cart, Address, User, UserCompany, Codes
 from decimal import Decimal
+from sqlalchemy import or_, and_
+import math
 from datetime import datetime, timezone
 class OrderService:
     def __init__(self, session: Session):
@@ -16,7 +18,7 @@ class OrderService:
             raise HTTPException(status_code=400, detail="Cart Is Empty")
 
         items = sum(item.quantity for item in cart.items)
-
+        
         for item in cart.items:
 
             product = item.product
@@ -45,7 +47,22 @@ class OrderService:
                     detail=f"Estoque insuficiente: {product.product_name}"
                 )
 
-        subtotal = sum(item.quantity * item.product.price for item in cart.items)
+        subtotal = Decimal("0.00")
+
+        for item in cart.items:
+            product = item.product
+            price = Decimal(str(product.price))
+            discount = Decimal(str(product.discount or 0))
+
+            if product.discount_type == "percentage" and discount > 0:
+                price -= price * discount / Decimal("100")
+
+            elif product.discount_type == "fixed" and discount > 0:
+                price -= discount
+
+            price = max(price, Decimal("0.00"))
+
+            subtotal += price * item.quantity
 
         address = self.session.query(Address).filter(Address.id_user == id_user, Address.id_address == id_address).first()
         if not address: 
@@ -105,12 +122,46 @@ class OrderService:
         self.session.add(order)
         self.session.flush()
 
+        if code:
+            code.used_count += 1
+
         for item in cart.items:
             product = item.product
-            order_item = Item_Order(id_order=order.id_order, id_product=product.id_product, product_name=product.product_name, quantity=item.quantity, unit_price=product.price, unit_discount=Decimal("0.00"), total_price=product.price * item.quantity)
+
+            original_price = Decimal(str(product.price))
+            unit_discount = Decimal("0.00")
+
+            discount = Decimal(str(product.discount or 0))
+
+            if product.discount_type == "percentage" and discount > 0:
+                unit_discount = original_price * discount / Decimal("100")
+
+            elif product.discount_type == "fixed" and discount > 0:
+                unit_discount = discount
+
+            unit_discount = min(unit_discount, original_price)
+
+            final_price = original_price - unit_discount
+
+            order_item = Item_Order(id_order=order.id_order, id_product=product.id_product, product_name=product.product_name, quantity=item.quantity, unit_price=original_price, unit_discount=unit_discount, total_price=final_price * item.quantity)
+
             self.session.add(order_item)
 
         self.session.commit()
         self.session.refresh(order)
 
         return order
+
+    def view_orders(self, id_user: int, page: int, limit: int):
+        query = self.session.query(Order).filter(and_(Order.id_user == id_user, or_(Order.status == "Pendente", Order.status == "Aprovado")))
+        if not query:
+            raise HTTPException(status_code=404, detail="No Orders")
+        total_orders = query.count()
+        orders = (query.order_by(Order.id_order.desc()).offset((page - 1) * limit).limit(limit).all())
+        return{
+                    "products": orders,
+                    "page": page,
+                    "limit": limit,
+                    "total": total_orders,
+                    "total_pages": math.ceil(total_orders / limit)
+                }

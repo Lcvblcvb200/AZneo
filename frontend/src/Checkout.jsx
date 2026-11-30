@@ -15,6 +15,45 @@ const formatMoney = (value) =>
     currency: "BRL",
   }).format(Number(value) || 0);
 
+// Calcula o preço final considerando o desconto do produto.
+function getProductDiscount(product) {
+  const price = Number(product?.price) || 0;
+  const discount = Number(product?.discount) || 0;
+
+  if (discount <= 0) {
+    return {
+      originalPrice: price,
+      finalPrice: price,
+      hasDiscount: false,
+      discountLabel: "",
+    };
+  }
+
+  let finalPrice = price;
+
+  if (product.discount_type === "percentage") {
+    finalPrice = price * (1 - discount / 100);
+  } else if (product.discount_type === "fixed") {
+    finalPrice = price - discount;
+  }
+
+  finalPrice = Math.max(0, finalPrice);
+
+  const hasDiscount = finalPrice < price;
+
+  const discountLabel =
+    product.discount_type === "percentage"
+      ? `${discount}% OFF`
+      : `${formatMoney(discount)} OFF`;
+
+  return {
+    originalPrice: price,
+    finalPrice,
+    hasDiscount,
+    discountLabel,
+  };
+}
+
 const formatCPF = (cpf) => {
   if (!cpf) return "—";
 
@@ -57,7 +96,6 @@ export default function Checkout({
 
   const submitting = useRef(false);
 
-  // Carrega carrinho, endereços e perfil.
   useEffect(() => {
     let cancelled = false;
 
@@ -94,7 +132,6 @@ export default function Checkout({
       cancelled = true;
     };
 
-    // Executar apenas na montagem da tela.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -103,16 +140,17 @@ export default function Checkout({
 
   const cartItems = cart?.items ?? [];
 
-  const subtotal = cartItems.reduce(
-    (sum, item) =>
-      sum +
-      Number(item.product?.price ?? item.unit_price ?? 0) *
-        item.quantity,
-    0
-  );
+  // Calcula o subtotal usando o preço promocional de cada produto.
+  const subtotal = cartItems.reduce((sum, item) => {
+    const product = item.product;
+
+    const { finalPrice } = getProductDiscount(product);
+
+    return sum + finalPrice * Number(item.quantity);
+  }, 0);
 
   const itemCount = cartItems.reduce(
-    (sum, item) => sum + item.quantity,
+    (sum, item) => sum + Number(item.quantity),
     0
   );
 
@@ -164,7 +202,6 @@ export default function Checkout({
     }
   }
 
-  // Tela de carregamento.
   if (loading) {
     return (
       <main className="az-checkout az-checkout-loading">
@@ -202,7 +239,6 @@ export default function Checkout({
     );
   }
 
-  // Tela de confirmação do pedido.
   if (order) {
     return (
       <main className="az-checkout">
@@ -231,7 +267,7 @@ export default function Checkout({
           </div>
 
           <div className="az-checkout-success-line">
-            <span>Desconto</span>
+            <span>Desconto do cupom</span>
             <strong>− {formatMoney(order.discount_amount)}</strong>
           </div>
 
@@ -319,16 +355,12 @@ export default function Checkout({
 
                     <div>
                       <span>CNPJ</span>
-                      <strong>
-                        {formatCNPJ(profile?.company?.cnpj)}
-                      </strong>
+                      <strong>{formatCNPJ(profile?.company?.cnpj)}</strong>
                     </div>
 
                     <div>
                       <span>Inscrição Estadual</span>
-                      <strong>
-                        {profile?.company?.ie || "Não informada"}
-                      </strong>
+                      <strong>{profile?.company?.ie || "Não informada"}</strong>
                     </div>
 
                     <div>
@@ -368,13 +400,12 @@ export default function Checkout({
                 {activeAddress ? (
                   <div className="az-checkout-address-value">
                     <strong>
-                      {activeAddress.logradouro},{" "}
-                      {activeAddress.number}
+                      {activeAddress.logradouro}, {activeAddress.number}
                     </strong>
 
                     <span>
-                      {activeAddress.neighborhood} —{" "}
-                      {activeAddress.city}/{activeAddress.state}
+                      {activeAddress.neighborhood} — {activeAddress.city}/
+                      {activeAddress.state}
                     </span>
 
                     <span>
@@ -420,9 +451,7 @@ export default function Checkout({
                   <>
                     <span>Entrega padrão (simulada)</span>
                     <strong>
-                      {shipping === 0
-                        ? "Grátis"
-                        : formatMoney(shipping)}
+                      {shipping === 0 ? "Grátis" : formatMoney(shipping)}
                     </strong>
                   </>
                 ) : (
@@ -453,12 +482,10 @@ export default function Checkout({
                     aria-pressed={paymentMethod === "pix"}
                   >
                     <span className="az-payment-icon">◇</span>
-
                     <span className="az-payment-info">
                       <strong>Pix</strong>
                       <small>Pagamento instantâneo</small>
                     </span>
-
                     <span className="az-payment-radio"></span>
                   </button>
 
@@ -471,12 +498,10 @@ export default function Checkout({
                     aria-pressed={paymentMethod === "boleto"}
                   >
                     <span className="az-payment-icon">▤</span>
-
                     <span className="az-payment-info">
                       <strong>Boleto bancário</strong>
                       <small>Pagamento via boleto</small>
                     </span>
-
                     <span className="az-payment-radio"></span>
                   </button>
 
@@ -489,14 +514,12 @@ export default function Checkout({
                     aria-pressed={paymentMethod === "credit"}
                   >
                     <span className="az-payment-icon">▣</span>
-
                     <span className="az-payment-info">
                       <strong>Cartão de crédito</strong>
                       <small>
                         Parcelamento conforme condições disponíveis
                       </small>
                     </span>
-
                     <span className="az-payment-radio"></span>
                   </button>
 
@@ -509,12 +532,10 @@ export default function Checkout({
                     aria-pressed={paymentMethod === "debit"}
                   >
                     <span className="az-payment-icon">▣</span>
-
                     <span className="az-payment-info">
                       <strong>Cartão de débito</strong>
                       <small>Pagamento à vista</small>
                     </span>
-
                     <span className="az-payment-radio"></span>
                   </button>
                 </div>
@@ -532,37 +553,61 @@ export default function Checkout({
               </p>
             ) : (
               <div className="az-checkout-products">
-                {cartItems.map((item) => (
-                  <div
-                    className="az-checkout-product"
-                    key={item.id_item}
-                  >
-                    {item.product?.image_url && (
-                      <img
-                        src={resolveImageUrl(item.product.image_url)}
-                        alt=""
-                      />
-                    )}
+                {cartItems.map((item) => {
+                  const product = item.product;
+                  const {
+                    originalPrice,
+                    finalPrice,
+                    hasDiscount,
+                    discountLabel,
+                  } = getProductDiscount(product);
 
-                    <div>
-                      <strong>
-                        {item.product?.product_name || "Produto"}
-                      </strong>
+                  return (
+                    <div
+                      className="az-checkout-product"
+                      key={item.id_item}
+                    >
+                      {product?.image_url && (
+                        <img
+                          src={resolveImageUrl(product.image_url)}
+                          alt=""
+                        />
+                      )}
 
-                      <small>
-                        Quantidade: {item.quantity}
-                      </small>
+                      <div>
+                        <strong>
+                          {product?.product_name || "Produto"}
+                        </strong>
 
-                      <b>
-                        {formatMoney(
-                          Number(
-                            item.product?.price ?? item.unit_price
-                          ) * item.quantity
+                        <small>
+                          Quantidade: {item.quantity}
+                        </small>
+
+                        {hasDiscount ? (
+                          <>
+                            <small className="az-checkout-original-price">
+                              {formatMoney(originalPrice)}
+                            </small>
+
+                            <b className="az-checkout-discount-price">
+                              {formatMoney(finalPrice)}
+                            </b>
+
+                            <span className="az-checkout-discount-badge">
+                              {discountLabel}
+                            </span>
+                          </>
+                        ) : (
+                          <b>{formatMoney(finalPrice)}</b>
                         )}
-                      </b>
+
+                        <small>
+                          Subtotal: {formatMoney(finalPrice * item.quantity)}
+                        </small>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
 
@@ -597,7 +642,7 @@ export default function Checkout({
             />
 
             <div className="az-checkout-total">
-              <span>Total antes do desconto</span>
+              <span>Total antes do desconto do cupom</span>
               <strong>{formatMoney(estimatedTotal)}</strong>
             </div>
 
@@ -605,9 +650,7 @@ export default function Checkout({
               <input
                 type="checkbox"
                 checked={accepted}
-                onChange={(event) =>
-                  setAccepted(event.target.checked)
-                }
+                onChange={(event) => setAccepted(event.target.checked)}
               />
 
               <span>

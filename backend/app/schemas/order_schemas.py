@@ -12,7 +12,7 @@ class OrderResponse(BaseModel):
 
     id_order: int
     id_user: int
-    id_address: int | None
+    id_address: int 
     id_code: int | None
     contact_name: str
     contact_email: str
@@ -29,6 +29,13 @@ class OrderResponse(BaseModel):
     created_at: datetime
 
     items: list[ItemOrderResponse] = Field(default_factory=list)
+
+class OrdersListResponse(BaseModel):
+    products: list[OrderResponse]
+    page: int
+    limit: int
+    total: int
+    total_pages: int
 class ItemOrderResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

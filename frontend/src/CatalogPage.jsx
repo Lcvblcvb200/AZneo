@@ -131,6 +131,7 @@ export default function CatalogPage({
   onCartChange,
   onOpenCodes,
   onOpenDashboard,
+  onOpenOrders,
   cartCount = 0,
   selectedAddress,
   onOpenAddresses,
@@ -488,6 +489,15 @@ export default function CatalogPage({
               {cartCount > 0 && (
                 <span className="az-cart-badge">{cartCount}</span>
               )}
+            </button>
+          )}
+          {!needsAuth && onOpenOrders && (
+            <button
+              type="button"
+              className="btn az-topbar-add"
+              onClick={onOpenOrders}
+            >
+              Meus pedidos
             </button>
           )}
 

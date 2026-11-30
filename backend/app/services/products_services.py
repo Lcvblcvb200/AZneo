@@ -117,7 +117,7 @@ class ProductService:
         self.session.commit()
         self.session.refresh(queryproduct)
 
-        if old_image_path and old_image_path.startswith("products/"):
+        if image_url is not None and old_image_path and old_image_path.startswith("products/") and old_image_path != queryproduct.image_url:
             self.storage.delete_image(old_image_path)
 
         return queryproduct

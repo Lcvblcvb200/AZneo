@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 
 import AuthPage from "./AuthPage.jsx";
@@ -12,8 +13,7 @@ import PrivacyPolicyPage from "./PrivacyPolicyPage.jsx";
 import TermsOfUsePage from "./TermsOfUsePage.jsx";
 import CodeDashboard from "./CodeDashboard.jsx";
 import AdminDashboard from "./AdminDashboard.jsx";
-
-
+import OrdersDashboard from "./OrdersDashboard.jsx";
 
 import {
   getAccessToken,
@@ -22,15 +22,8 @@ import {
   logout,
 } from "./api.js";
 
-
-// =========================================================
-// CONTAR ITENS DO CARRINHO
-// =========================================================
-
 function countItems(cart) {
-  if (!cart?.items) {
-    return 0;
-  }
+  if (!cart?.items) return 0;
 
   return cart.items.reduce(
     (sum, item) => sum + item.quantity,
@@ -38,156 +31,48 @@ function countItems(cart) {
   );
 }
 
-
-// =========================================================
-// APP
-// =========================================================
-
 export default function App() {
-
-  // -------------------------------------------------------
-  // TELA ATUAL
-  // -------------------------------------------------------
-
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState(null);
 
-  const [screen, setScreen] = useState(() => {
-    return getAccessToken()
-      ? "catalog"
-      : "auth";
-  });
+  const [screen, setScreen] = useState(() =>
+    getAccessToken() ? "catalog" : "auth"
+  );
 
+  const [legalReturnScreen, setLegalReturnScreen] = useState("auth");
+  const [selectedSlug, setSelectedSlug] = useState(null);
+  const [editingProduct, setEditingProduct] = useState(null);
 
-  // -------------------------------------------------------
-  // TELA PARA A QUAL VOLTAR APÓS TERMOS / PRIVACIDADE
-  // -------------------------------------------------------
-
-  const [
-    legalReturnScreen,
-    setLegalReturnScreen,
-  ] = useState("auth");
-
-
-  // -------------------------------------------------------
-  // PRODUTO SELECIONADO
-  // -------------------------------------------------------
-
-  const [
-    selectedSlug,
-    setSelectedSlug,
-  ] = useState(null);
-
-
-  // -------------------------------------------------------
-  // PRODUTO SENDO EDITADO
-  // -------------------------------------------------------
-
-  const [
-    editingProduct,
-    setEditingProduct,
-  ] = useState(null);
-
-
-  // -------------------------------------------------------
-  // USUÁRIO LOGADO
-  // -------------------------------------------------------
-
-  const [
-    profile,
-    setProfile,
-  ] = useState(null);
-
-
-  // -------------------------------------------------------
-  // ADMIN
-  // -------------------------------------------------------
-
-  const [
-    isAdmin,
-    setIsAdmin,
-  ] = useState(false);
-
-
-  // -------------------------------------------------------
-  // QUANTIDADE DO CARRINHO
-  // -------------------------------------------------------
-
-  const [
-    cartCount,
-    setCartCount,
-  ] = useState(0);
-
-
-  // =========================================================
-  // CARREGAMENTO INICIAL
-  // =========================================================
+  const [profile, setProfile] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [cartCount, setCartCount] = useState(0);
 
   useEffect(() => {
-
     const token = getAccessToken();
 
-    // Se não existe token,
-    // não tenta carregar perfil nem carrinho.
-    if (!token) {
-      return;
-    }
-
+    if (!token) return;
 
     const loadUser = async () => {
-
       try {
+        const userProfile = await getProfile();
 
-        // -----------------------------------------------
-        // PERFIL
-        // -----------------------------------------------
-
-        const userProfile =
-          await getProfile();
-
-
-        // Guardamos o perfil inteiro.
         setProfile(userProfile);
-
-
-        setIsAdmin(
-          userProfile.role === "admin"
-        );
-
-
-        // -----------------------------------------------
-        // CARRINHO
-        // -----------------------------------------------
+        setIsAdmin(userProfile.role === "admin");
 
         try {
-
-          const cart =
-            await getCart();
-
-
-          setCartCount(
-            countItems(cart)
-          );
-
+          const cart = await getCart();
+          setCartCount(countItems(cart));
         } catch {
-
           setCartCount(0);
-
         }
-
-
       } catch {
-
-        // Token inválido ou expirado.
         logout();
 
         setProfile(null);
         setIsAdmin(false);
         setCartCount(0);
 
-
         setScreen((currentScreen) => {
-
           if (
             currentScreen === "signup-company" ||
             currentScreen === "terms" ||
@@ -198,398 +83,147 @@ export default function App() {
 
           return "auth";
         });
-
       }
     };
 
-
     loadUser();
-
   }, []);
 
-
-  // =========================================================
-  // LOGIN / CADASTRO CONCLUÍDO
-  // =========================================================
-
   const handleAuthSuccess = async () => {
-
-    // -------------------------------------------------------
-    // CARREGAR PERFIL
-    // -------------------------------------------------------
-
     try {
-
-      const userProfile =
-        await getProfile();
-
+      const userProfile = await getProfile();
 
       setProfile(userProfile);
-
-
-      setIsAdmin(
-        userProfile.role === "admin"
-      );
-
+      setIsAdmin(userProfile.role === "admin");
     } catch {
-
       setProfile(null);
       setIsAdmin(false);
-
     }
-
-
-    // -------------------------------------------------------
-    // CARREGAR CARRINHO
-    // -------------------------------------------------------
 
     try {
-
-      const cart =
-        await getCart();
-
-
-      setCartCount(
-        countItems(cart)
-      );
-
+      const cart = await getCart();
+      setCartCount(countItems(cart));
     } catch {
-
       setCartCount(0);
-
     }
 
-
-    // Depois de login/cadastro,
-    // entra no catálogo.
     setScreen("catalog");
   };
 
-
-  // =========================================================
-  // ALTERAÇÃO NO CARRINHO
-  // =========================================================
-
   const handleCartChange = (cart) => {
-
-    setCartCount(
-      countItems(cart)
-    );
+    setCartCount(countItems(cart));
   };
 
-
-  // =========================================================
-  // ABRIR TERMOS
-  // =========================================================
-
   const openTerms = (returnScreen) => {
-
-    setLegalReturnScreen(
-      returnScreen
-    );
-
+    setLegalReturnScreen(returnScreen);
     setScreen("terms");
   };
 
-
-  // =========================================================
-  // ABRIR PRIVACIDADE
-  // =========================================================
-
   const openPrivacy = (returnScreen) => {
-
-    setLegalReturnScreen(
-      returnScreen
-    );
-
+    setLegalReturnScreen(returnScreen);
     setScreen("privacy");
   };
 
-
-  // =========================================================
-  // TERMOS DE USO
-  // =========================================================
-
   if (screen === "terms") {
-
     return (
-
       <TermsOfUsePage
-        onBack={() =>
-          setScreen(
-            legalReturnScreen
-          )
-        }
+        onBack={() => setScreen(legalReturnScreen)}
       />
-
     );
   }
-
-
-  // =========================================================
-  // POLÍTICA DE PRIVACIDADE
-  // =========================================================
 
   if (screen === "privacy") {
-
     return (
-
       <PrivacyPolicyPage
-        onBack={() =>
-          setScreen(
-            legalReturnScreen
-          )
-        }
+        onBack={() => setScreen(legalReturnScreen)}
       />
-
     );
   }
-
-
-  // =========================================================
-  // LOGIN / CADASTRO PESSOA FÍSICA
-  // =========================================================
 
   if (screen === "auth") {
-
     return (
-
       <AuthPage
-        onAuthSuccess={
-          handleAuthSuccess
-        }
-
-        onSignUpCompany={() => {
-          setScreen(
-            "signup-company"
-          );
-        }}
-
-        onOpenTerms={() => {
-          openTerms(
-            "auth"
-          );
-        }}
-
-        onOpenPrivacy={() => {
-          openPrivacy(
-            "auth"
-          );
-        }}
+        onAuthSuccess={handleAuthSuccess}
+        onSignUpCompany={() => setScreen("signup-company")}
+        onOpenTerms={() => openTerms("auth")}
+        onOpenPrivacy={() => openPrivacy("auth")}
       />
-
     );
   }
 
-
-  // =========================================================
-  // CADASTRO EMPRESA
-  // =========================================================
-
-  if (
-    screen ===
-    "signup-company"
-  ) {
-
+  if (screen === "signup-company") {
     return (
-
       <SignUpCompanyPage
-        onAuthSuccess={
-          handleAuthSuccess
-        }
-
-        onBack={() => {
-          setScreen(
-            "auth"
-          );
-        }}
-
-        onOpenTerms={() => {
-          openTerms(
-            "signup-company"
-          );
-        }}
-
-        onOpenPrivacy={() => {
-          openPrivacy(
-            "signup-company"
-          );
-        }}
+        onAuthSuccess={handleAuthSuccess}
+        onBack={() => setScreen("auth")}
+        onOpenTerms={() => openTerms("signup-company")}
+        onOpenPrivacy={() => openPrivacy("signup-company")}
       />
-
     );
   }
-
-
-  // =========================================================
-  // DETALHES DO PRODUTO
-  // =========================================================
 
   if (screen === "detail") {
-
     return (
-
       <ProductDetailPage
-        slug={
-          selectedSlug
-        }
-
-        profile={
-          profile
-        }
-
-        onBack={() => {
-          setScreen(
-            "catalog"
-          );
-        }}
-
+        slug={selectedSlug}
+        profile={profile}
+        onBack={() => setScreen("catalog")}
         onEdit={
           isAdmin
-
             ? (product) => {
-
-                setEditingProduct(
-                  product
-                );
-
-                setScreen(
-                  "form"
-                );
+                setEditingProduct(product);
+                setScreen("form");
               }
-
             : undefined
         }
-
         onDeleted={
           isAdmin
-
-            ? () => {
-
-                setScreen(
-                  "catalog"
-                );
-              }
-
+            ? () => setScreen("catalog")
             : undefined
         }
-
-        onOpenCart={() => {
-          setScreen(
-            "cart"
-          );
-        }}
-
-        onCartChange={
-          handleCartChange
-        }
-
-        cartCount={
-          cartCount
-        }
-
+        onOpenCart={() => setScreen("cart")}
+        onCartChange={handleCartChange}
+        cartCount={cartCount}
         onRequireAuth={() => {
-
           setProfile(null);
           setIsAdmin(false);
-
-          setScreen(
-            "auth"
-          );
+          setScreen("auth");
         }}
       />
-
     );
   }
-
-
-  // =========================================================
-  // FORMULÁRIO DE PRODUTO
-  // =========================================================
 
   if (screen === "form") {
-
     return (
-
       <ProductFormPage
-        mode={
-          editingProduct
-            ? "edit"
-            : "create"
-        }
-
-        product={
-          editingProduct
-        }
-
+        mode={editingProduct ? "edit" : "create"}
+        product={editingProduct}
         onCancel={() => {
-
-          setScreen(
-            editingProduct
-              ? "detail"
-              : "catalog"
-          );
+          setScreen(editingProduct ? "detail" : "catalog");
         }}
-
         onDone={(product) => {
-
-          setEditingProduct(
-            null
-          );
-
-          setSelectedSlug(
-            product.slug
-          );
-
-          setScreen(
-            "detail"
-          );
+          setEditingProduct(null);
+          setSelectedSlug(product.slug);
+          setScreen("detail");
         }}
       />
-
     );
   }
-
-
-  // =========================================================
-  // CARRINHO
-  // =========================================================
 
   if (screen === "cart") {
-
     return (
-
       <CartPage
-        onBack={() => {
-          setScreen(
-            "catalog"
-          );
-        }}
-
-        onCartChange={
-          handleCartChange
-        }
-
+        onBack={() => setScreen("catalog")}
+        onCartChange={handleCartChange}
         onCheckout={() => setScreen("checkout")}
-
         onRequireAuth={() => {
-
           setProfile(null);
           setIsAdmin(false);
-
-          setScreen(
-            "auth"
-          );
+          setScreen("auth");
         }}
       />
-
     );
   }
-
-
-  // =========================================================
-  // CHECKOUT
-  // =========================================================
 
   if (screen === "checkout") {
     return (
@@ -605,6 +239,7 @@ export default function App() {
             setScreen("auth");
           }}
         />
+
         {showAddressModal && (
           <AddressModal
             selectedAddress={selectedAddress}
@@ -615,39 +250,43 @@ export default function App() {
       </>
     );
   }
-  // =========================================================
-// DASHBOARD DE CUPONS
-// =========================================================
 
-if (screen === "codes" && isAdmin) {
-  return (
-    <div className="az-admin-codes-page">
-      <div className="az-admin-codes-header">
-        <button
-          type="button"
-          className="btn az-topbar-add"
-          onClick={() => setScreen("catalog")}
-        >
-          ← Voltar ao catálogo
-        </button>
+  // MEUS PEDIDOS - disponível para qualquer usuário autenticado
+  if (screen === "orders") {
+    return (
+      <OrdersDashboard
+        onBack={() => setScreen("catalog")}
+      />
+    );
+  }
+
+  // DASHBOARD DE CUPONS - somente administrador
+  if (screen === "codes" && isAdmin) {
+    return (
+      <div className="az-admin-codes-page">
+        <div className="az-admin-codes-header">
+          <button
+            type="button"
+            className="btn az-topbar-add"
+            onClick={() => setScreen("catalog")}
+          >
+            ← Voltar ao catálogo
+          </button>
+        </div>
+
+        <CodeDashboard />
       </div>
+    );
+  }
 
-      <CodeDashboard />
-    </div>
-  );
-}
-
-if (screen === "dashboard" && isAdmin) {
-  return (
-    <AdminDashboard
-      onBack={() => setScreen("catalog")}
-    />
-  );
-}
-
-  // =========================================================
-  // CATÁLOGO
-  // =========================================================
+  // DASHBOARD ADMINISTRATIVO - somente administrador
+  if (screen === "dashboard" && isAdmin) {
+    return (
+      <AdminDashboard
+        onBack={() => setScreen("catalog")}
+      />
+    );
+  }
 
   return (
     <>
@@ -657,12 +296,10 @@ if (screen === "dashboard" && isAdmin) {
           setIsAdmin(false);
           setScreen("auth");
         }}
-
         onProductSelect={(slug) => {
           setSelectedSlug(slug);
           setScreen("detail");
         }}
-
         onAddProduct={
           isAdmin
             ? () => {
@@ -671,22 +308,17 @@ if (screen === "dashboard" && isAdmin) {
               }
             : undefined
         }
-
         onOpenCodes={
           isAdmin
             ? () => setScreen("codes")
             : undefined
         }
-
-        onOpenCart={() => {
-          setScreen("cart");
-        }}
-
+        onOpenCart={() => setScreen("cart")}
+        onOpenOrders={() => setScreen("orders")}
         onCartChange={handleCartChange}
         cartCount={cartCount}
         selectedAddress={selectedAddress}
         onOpenAddresses={() => setShowAddressModal(true)}
-
         onOpenDashboard={
           isAdmin
             ? () => setScreen("dashboard")
