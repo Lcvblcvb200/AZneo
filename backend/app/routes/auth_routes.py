@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends
-from backend.app.schemas.auth_schemas import SignUpSchema, LoginSchema, SignUpCompanySchema, TokenOut
+from backend.app.schemas.auth_schemas import SignUpSchema, LoginSchema, SignUpCompanySchema, TokenOut,ForgotPasswordSchema, ResetPasswordSchema
 from backend.app.core.db import getsession
 from sqlalchemy.orm import Session
 from backend.app.core.security import token_verify
 from backend.app.services.auth_services import UserService
 from backend.app.models.models import User
+from backend.app.services.email_service import send_password_reset_email
 
 authrouter = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -39,3 +40,20 @@ def signup_company(body: SignUpCompanySchema, session: Session = Depends(getsess
 def profile(user: User = Depends(token_verify), session: Session = Depends(getsession)):
     user_search = UserService(session)
     return user_search.get_profile(user)
+
+@authrouter.post("/forgot-password")
+def forgot_password(body: ForgotPasswordSchema, session: Session = Depends(getsession)):
+    user_service = UserService(session)
+    token = user_service.request_password_reset(str(body.email))
+    if token:
+        send_password_reset_email(str(body.email), token)
+
+    return {
+        "message": "Se o e-mail estiver cadastrado, você receberá um link de recuperação."
+    }
+
+@authrouter.post("/reset-password")
+def reset_password(body: ResetPasswordSchema, session: Session = Depends(getsession)):
+    user_service = UserService(session)
+    result = user_service.reset_password(body.token, body.new_password)
+    return result

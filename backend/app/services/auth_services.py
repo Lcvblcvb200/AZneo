@@ -1,7 +1,10 @@
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
-from backend.app.models.models import User, UserCompany
+from backend.app.models.models import User, UserCompany, PasswordResetToken
 from backend.app.core.security import create_token, autenticate, passhash
+import secrets
+import hashlib
+from datetime import datetime, timedelta, timezone
 
 class UserService:
     def __init__(self, session: Session):
@@ -75,3 +78,52 @@ class UserService:
 
         else:
             raise HTTPException(status_code=400,detail="Invalid User Role")
+
+    def request_password_reset(self, email: str):
+        user = (self.session.query(User).filter(User.email == email.strip().lower()).first())
+        if not user:
+            return None
+        
+        reset_token = secrets.token_urlsafe(32)
+        token_hash = hashlib.sha256(reset_token.encode("utf-8")).hexdigest()
+        now = datetime.now(timezone.utc)
+        expires_at = now + timedelta(minutes=10)
+
+        previous_tokens = (self.session.query(PasswordResetToken).filter(PasswordResetToken.id_user == user.id_user, PasswordResetToken.used_at.is_(None)).all())
+
+        for previous_token in previous_tokens:
+            previous_token.used_at = now
+
+        new_token = PasswordResetToken(id_user=user.id_user, token_hash=token_hash, expires_at=expires_at)
+
+        self.session.add(new_token)
+        self.session.commit()
+
+        return reset_token
+
+
+    def reset_password(self, token: str, new_password: str):
+        token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+        reset_record = (self.session.query(PasswordResetToken).filter(PasswordResetToken.token_hash == token_hash).first())
+
+        if not reset_record:
+            raise HTTPException(status_code=400, detail="Invalid or expired recovery link")
+
+        now = datetime.now(timezone.utc)
+        if reset_record.used_at is not None:
+            raise HTTPException(status_code=400, detail="This recovery link has already been used")
+        if reset_record.expires_at <= now:
+            raise HTTPException(status_code=400, detail="Recovery link expired")
+        user = (self.session.query(User).filter(User.id_user == reset_record.id_user).first())
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+        if len(new_password.encode("utf-8")) > 72:
+            raise HTTPException(
+                status_code=400,
+                detail="Password must not exceed 72 bytes"
+            )
+        user.password = passhash(new_password)
+        reset_record.used_at = now
+        self.session.commit()
+
+        return {"message": "Password successfully changed"}

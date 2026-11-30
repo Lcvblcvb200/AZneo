@@ -356,3 +356,23 @@ export function getMyOrders(page = 1, limit = 15) {
     },
   });
 }
+// =========================
+// RECUPERAÇÃO DE SENHA
+// =========================
+
+export function forgotPassword(email) {
+  return request("/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export function resetPassword(token, new_password) {
+  return request("/auth/reset-password", {
+    method: "POST",
+    body: JSON.stringify({
+      token,
+      new_password,
+    }),
+  });
+}

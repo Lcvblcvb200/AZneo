@@ -14,6 +14,10 @@ import TermsOfUsePage from "./TermsOfUsePage.jsx";
 import CodeDashboard from "./CodeDashboard.jsx";
 import AdminDashboard from "./AdminDashboard.jsx";
 import OrdersDashboard from "./OrdersDashboard.jsx";
+import {
+  ForgotPasswordPage,
+  ResetPasswordPage,
+} from "./PasswordResetPage.jsx";
 
 import {
   getAccessToken,
@@ -35,9 +39,13 @@ export default function App() {
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState(null);
 
-  const [screen, setScreen] = useState(() =>
-    getAccessToken() ? "catalog" : "auth"
-  );
+  const [screen, setScreen] = useState(() => {
+  if (window.location.pathname === "/reset-password") {
+    return "reset-password";
+  }
+
+  return getAccessToken() ? "catalog" : "auth";
+});
 
   const [legalReturnScreen, setLegalReturnScreen] = useState("auth");
   const [selectedSlug, setSelectedSlug] = useState(null);
@@ -76,7 +84,8 @@ export default function App() {
           if (
             currentScreen === "signup-company" ||
             currentScreen === "terms" ||
-            currentScreen === "privacy"
+            currentScreen === "privacy" ||
+            currentScreen === "reset-password"
           ) {
             return currentScreen;
           }
@@ -88,6 +97,11 @@ export default function App() {
 
     loadUser();
   }, []);
+
+  const goToAuth = () => {
+  window.history.replaceState(null, "", "/");
+  setScreen("auth");
+};
 
   const handleAuthSuccess = async () => {
     try {
@@ -124,6 +138,22 @@ export default function App() {
     setScreen("privacy");
   };
 
+  if (screen === "forgot-password") {
+  return (
+    <ForgotPasswordPage
+      onBack={goToAuth}
+    />
+  );
+}
+
+if (screen === "reset-password") {
+  return (
+    <ResetPasswordPage
+      onBack={goToAuth}
+    />
+  );
+}
+
   if (screen === "terms") {
     return (
       <TermsOfUsePage
@@ -140,16 +170,17 @@ export default function App() {
     );
   }
 
-  if (screen === "auth") {
-    return (
-      <AuthPage
-        onAuthSuccess={handleAuthSuccess}
-        onSignUpCompany={() => setScreen("signup-company")}
-        onOpenTerms={() => openTerms("auth")}
-        onOpenPrivacy={() => openPrivacy("auth")}
-      />
-    );
-  }
+ if (screen === "auth") {
+  return (
+    <AuthPage
+      onAuthSuccess={handleAuthSuccess}
+      onSignUpCompany={() => setScreen("signup-company")}
+      onOpenTerms={() => openTerms("auth")}
+      onOpenPrivacy={() => openPrivacy("auth")}
+      onForgotPassword={() => setScreen("forgot-password")}
+    />
+  );
+} 
 
   if (screen === "signup-company") {
     return (

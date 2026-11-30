@@ -3,6 +3,8 @@ from sqlalchemy import Column, String, Numeric, Integer, ForeignKey, DateTime, C
 from sqlalchemy.orm import relationship
 from sqlalchemy.dialects.postgresql import JSONB
 from backend.app.db.db import Base
+import secrets
+import hashlib
 
 class User(Base):
     __tablename__ = "users"
@@ -24,6 +26,17 @@ class User(Base):
     comments = relationship("Comments", back_populates="user")
     addresses = relationship("Address", back_populates="user")
     orders = relationship("Order", back_populates="user")
+
+class PasswordResetToken(Base):
+    __tablename__ = "password_reset_tokens"
+    id_reset = Column("id_reset", Integer, primary_key=True, autoincrement=True)
+    id_user = Column("id_user", Integer, ForeignKey("users.id_user"), nullable=False)
+    token_hash = Column("token_hash",String(64), nullable=False, unique=True)
+    created_at = Column("created_at",DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+    expires_at = Column("expires_at",DateTime(timezone=True), nullable=False)
+    used_at = Column("used_at",DateTime(timezone=True), nullable=True)
+
+    user = relationship("User")
 
 class UserCompany(Base):
     __tablename__ = "usercompany"

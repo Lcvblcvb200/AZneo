@@ -234,7 +234,7 @@ export default function Checkout({
           <h1>Pedido criado</h1>
 
           <p>
-            Seu pedido foi registrado e está aguardando pagamento.
+            Seu pedido foi registrado
           </p>
 
           <div className="az-checkout-success-line">

@@ -67,6 +67,7 @@ export default function AuthPage({
   onSignUpCompany,
   onOpenTerms,
   onOpenPrivacy,
+  onForgotPassword,
 }) {
   const [mode, setMode] = useState("signin");
 
@@ -187,6 +188,7 @@ export default function AuthPage({
             <SignInForm
               onSwitch={() => setMode("signup")}
               onAuthSuccess={onAuthSuccess}
+              onForgotPassword={onForgotPassword}
             />
           ) : (
             <SignUpForm
@@ -274,6 +276,7 @@ function Field({
 function SignInForm({
   onSwitch,
   onAuthSuccess,
+  onForgotPassword,
 }) {
   const [form, setForm] = useState({
     email: "",
@@ -354,29 +357,16 @@ function SignInForm({
         />
 
         <div className="d-flex justify-content-between align-items-center mb-3 mt-1">
-          <div className="form-check">
-            <input
-              className="form-check-input"
-              type="checkbox"
-              id="rememberMe"
-              checked={form.rememberMe}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  rememberMe: e.target.checked,
-                })
-              }
-            />
+          
 
-            <label
-              className="form-check-label"
-              htmlFor="rememberMe"
-            >
-              Lembrar de mim
-            </label>
-          </div>
-
-          <a href="#!" className="az-link-cyan">
+          <a
+            href="#!"
+            className="az-link-cyan"
+            onClick={(e) => {
+              e.preventDefault();
+              onForgotPassword?.();
+            }}
+          >
             Esqueceu a senha?
           </a>
         </div>

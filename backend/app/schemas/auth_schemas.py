@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 class SignUpSchema(BaseModel):
     name: str
@@ -27,3 +27,8 @@ class TokenOut(BaseModel):
     token_type: str
 
     model_config = ConfigDict(from_attributes=True)
+class ForgotPasswordSchema(BaseModel):
+    email: EmailStr
+class ResetPasswordSchema(BaseModel):
+    token: str
+    new_password: str = Field(min_length=8, max_length=72)
