@@ -43,28 +43,40 @@ class UserService:
         token = create_token(auth_user.id_user, auth_user.role)
         return token
     
+    
     def get_profile(self, user: str):
         if user.role == "admin":
             return {
-            "role": user.role,
-            "name": user.name,
-            "email": user.email
-        }
+                "id_user": user.id_user,
+                "name": user.name,
+                "email": user.email,
+                "role": user.role
+            }
+
         if user.role == "customer":
             return {
+                "id_user": user.id_user,
                 "role": user.role,
                 "name": user.name,
                 "email": user.email,
                 "cpf": user.cpf
             }
-        
+
         elif user.role == "company":
-            company = (self.session.query(UserCompany).filter(UserCompany.id_user == user.id_user).first())
+            company = (
+                self.session.query(UserCompany)
+                .filter(UserCompany.id_user == user.id_user)
+                .first()
+            )
 
             if not company:
-                raise HTTPException(status_code=404,detail="Company Data Not Found")
+                raise HTTPException(
+                    status_code=404,
+                    detail="Company Data Not Found"
+                )
 
             return {
+                "id_user": user.id_user,
                 "role": user.role,
                 "name": user.name,
                 "email": user.email,
@@ -77,16 +89,26 @@ class UserService:
             }
 
         else:
-            raise HTTPException(status_code=400,detail="Invalid User Role")
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid User Role"
+            )
+
 
     def request_password_reset(self, email: str):
         user = (self.session.query(User).filter(User.email == email.strip().lower()).first())
         if not user:
             return None
-        
+        now = datetime.now(timezone.utc)
+
+        if user.reset_blocked_until and user.reset_blocked_until > now:
+            raise HTTPException(status_code=429, detail="Muitas solicitações. Tente novamente em 15 minutos.")
+        if user.reset_blocked_until and user.reset_blocked_until <= now:
+            user.reset_requests_count = 0
+            user.reset_blocked_until = None
+
         reset_token = secrets.token_urlsafe(32)
         token_hash = hashlib.sha256(reset_token.encode("utf-8")).hexdigest()
-        now = datetime.now(timezone.utc)
         expires_at = now + timedelta(minutes=10)
 
         previous_tokens = (self.session.query(PasswordResetToken).filter(PasswordResetToken.id_user == user.id_user, PasswordResetToken.used_at.is_(None)).all())
@@ -97,6 +119,12 @@ class UserService:
         new_token = PasswordResetToken(id_user=user.id_user, token_hash=token_hash, expires_at=expires_at)
 
         self.session.add(new_token)
+
+        user.reset_requests_count += 1
+
+        if user.reset_requests_count >= 3:
+            user.reset_blocked_until = now + timedelta(minutes=15)
+
         self.session.commit()
 
         return reset_token

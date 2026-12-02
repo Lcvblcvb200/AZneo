@@ -1,0 +1,390 @@
+/* =========================================================
+   AZNEO — OVERRIDES DO MODO CLARO
+   Só vale com <html data-theme="light">.
+   Importar por ÚLTIMO (main.jsx).
+   ========================================================= */
+
+/* ---------- Botões principais (texto branco sobre ciano escuro) ---------- */
+[data-theme="light"] .az-btn,
+[data-theme="light"] button.az-btn,
+[data-theme="light"] button.btn.az-btn,
+[data-theme="light"] a.az-btn,
+[data-theme="light"] .az-btn:hover,
+[data-theme="light"] button.az-btn:hover,
+[data-theme="light"] button.az-btn:focus,
+[data-theme="light"] button.az-btn:active,
+[data-theme="light"] a.az-btn:hover,
+[data-theme="light"] .az-tab-btn.active,
+[data-theme="light"] .az-topbar-add,
+[data-theme="light"] .az-category-hero-button,
+[data-theme="light"] .az-category-button.active,
+[data-theme="light"] .az-category-button.active svg,
+[data-theme="light"] .az-chip.active,
+[data-theme="light"] .az-cart-badge,
+[data-theme="light"] .az-pagination-number.active,
+[data-theme="light"] .az-address-primary,
+[data-theme="light"] .az-checkout-primary,
+[data-theme="light"] .code-submit-button,
+[data-theme="light"] .az-catalog .az-btn,
+[data-theme="light"] .az-catalog .az-product-btn,
+[data-theme="light"] .az-catalog .az-topbar-add,
+[data-theme="light"] .az-catalog .az-category-hero-button,
+[data-theme="light"] .az-catalog .az-category-button.active,
+[data-theme="light"] .az-catalog .az-pagination-number.active,
+[data-theme="light"] .az-catalog input[type="file"]::file-selector-button {
+  color: #ffffff !important;
+}
+
+[data-theme="light"] .az-catalog .az-btn,
+[data-theme="light"] .az-catalog .az-product-btn,
+[data-theme="light"] .az-catalog .az-topbar-add,
+[data-theme="light"] .az-catalog .az-category-hero-button,
+[data-theme="light"] .az-catalog .az-category-button.active,
+[data-theme="light"] .az-catalog .az-pagination-number.active,
+[data-theme="light"] .az-catalog input[type="file"]::file-selector-button {
+  background: #0A8FAE !important;
+  border-color: #0A8FAE !important;
+}
+
+[data-theme="light"] .az-catalog .az-btn:hover,
+[data-theme="light"] .az-catalog .az-product-btn:hover:not(:disabled),
+[data-theme="light"] .az-catalog .az-topbar-add:hover,
+[data-theme="light"] .az-catalog .az-category-hero-button:hover,
+[data-theme="light"] .az-catalog .az-category-button.active:hover,
+[data-theme="light"] .az-catalog .az-pagination-number.active:hover,
+[data-theme="light"] .az-catalog input[type="file"]::file-selector-button:hover {
+  background: #0E7490 !important;
+  border-color: #0E7490 !important;
+  color: #ffffff !important;
+}
+
+[data-theme="light"] button.az-btn,
+[data-theme="light"] button.btn.az-btn,
+[data-theme="light"] a.az-btn,
+[data-theme="light"] button.az-btn:hover,
+[data-theme="light"] button.az-btn:focus,
+[data-theme="light"] button.az-btn:active,
+[data-theme="light"] a.az-btn:hover {
+  background: #0A8FAE !important;
+  border-color: #0A8FAE !important;
+}
+
+[data-theme="light"] button.az-btn:disabled,
+[data-theme="light"] button.az-btn:disabled:hover,
+[data-theme="light"] button.btn.az-btn:disabled,
+[data-theme="light"] button.btn.az-btn:disabled:hover {
+  background: #D2DAE4 !important;
+  border-color: #D2DAE4 !important;
+  color: #8795A6 !important;
+}
+
+[data-theme="light"] .az-btn-secondary,
+[data-theme="light"] .az-btn-secondary:hover,
+[data-theme="light"] .az-btn-secondary:focus,
+[data-theme="light"] .az-btn-secondary:active {
+  background: var(--az-surface-2) !important;
+  border-color: var(--az-border) !important;
+  color: var(--az-white) !important;
+}
+
+/* ---------- Auth ---------- */
+[data-theme="light"] .az-auth-card {
+  box-shadow: 0 20px 45px -22px rgba(15, 27, 42, 0.25);
+}
+[data-theme="light"] .az-side {
+  background:
+    radial-gradient(circle at 20% 15%, rgba(10, 143, 174, 0.10), transparent 45%),
+    radial-gradient(circle at 80% 85%, rgba(37, 99, 235, 0.08), transparent 50%),
+    var(--az-panel);
+}
+[data-theme="light"] .az-error-box { color: #B91C1C; }
+
+/* ---------- Catálogo ---------- */
+[data-theme="light"] .az-hero {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(10, 143, 174, 0.12), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(37, 99, 235, 0.10), transparent 50%),
+    var(--az-panel);
+}
+[data-theme="light"] .az-stock-badge,
+[data-theme="light"] .az-product-discount-badge {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 2px 8px rgba(15, 27, 42, 0.12);
+}
+[data-theme="light"] .az-stock-badge.low { color: #B45309; }
+
+[data-theme="light"] .az-product-card:hover {
+  box-shadow: 0 16px 32px -18px rgba(10, 143, 174, 0.35);
+}
+
+[data-theme="light"] .az-logout-btn {
+  border-left-color: var(--az-border);
+  color: var(--az-white);
+}
+
+[data-theme="light"] .az-comments-section {
+  background: var(--az-surface);
+  border-color: var(--az-border);
+}
+[data-theme="light"] .az-comment-form,
+[data-theme="light"] .az-comment-card {
+  border-color: var(--az-border);
+  background: var(--az-surface-2);
+}
+[data-theme="light"] .az-comment-textarea {
+  background: var(--az-surface);
+  border-color: var(--az-border);
+  color: var(--az-white);
+}
+[data-theme="light"] .az-star-selector .az-star { color: #B5C0CC; }
+[data-theme="light"] .az-star-selector .az-star.active,
+[data-theme="light"] .az-star-selector .az-star:hover { color: #F5A400; }
+[data-theme="light"] .az-comment-rating { color: #F5A400 !important; }
+
+[data-theme="light"] .az-review-image-select {
+  background: #E4F4F8;
+  border-color: #0A8FAE;
+  color: #0F1B2A;
+}
+[data-theme="light"] .az-review-image-select:hover { background: #CDEAF2; }
+[data-theme="light"] .az-review-image-plus { background: #0A8FAE; color: #fff; }
+[data-theme="light"] .az-review-image-preview {
+  background: var(--az-surface-2);
+  border-color: var(--az-border);
+}
+[data-theme="light"] .az-review-image-remove {
+  background: #FEE2E2;
+  border-color: #DC2626;
+  color: #DC2626;
+}
+[data-theme="light"] .az-catalog input[type="file"] { color: var(--az-gray); }
+
+[data-theme="light"] .az-file-button {
+  background: rgba(10, 143, 174, 0.08);
+  color: var(--az-white);
+}
+[data-theme="light"] .az-file-button:hover {
+  background: rgba(10, 143, 174, 0.16);
+  border-color: var(--az-cyan);
+}
+
+[data-theme="light"] .az-cart-item-status.available { color: #047857; }
+[data-theme="light"] .az-cart-item-status.out-of-stock,
+[data-theme="light"] .az-cart-item-status.insufficient,
+[data-theme="light"] .az-cart-checkout-warning { color: #B45309; }
+[data-theme="light"] .az-cart-item-status.deleted,
+[data-theme="light"] .az-cart-item-status.unavailable { color: #B91C1C; }
+
+/* Hero de categorias: imagem escura com texto branco, mantém como está */
+
+/* ---------- Modal de endereço ---------- */
+[data-theme="light"] .az-address-overlay { background: rgba(15, 27, 42, 0.5); }
+[data-theme="light"] .az-address-modal {
+  background: #ffffff;
+  color: var(--az-white);
+  border-color: var(--az-border);
+  box-shadow: 0 20px 60px rgba(15, 27, 42, 0.25);
+}
+[data-theme="light"] .az-address-header,
+[data-theme="light"] .az-address-footer { border-color: var(--az-border); }
+[data-theme="light"] .az-address-header h2,
+[data-theme="light"] .az-address-info strong { color: var(--az-white); }
+[data-theme="light"] .az-address-close,
+[data-theme="light"] .az-address-empty { color: var(--az-gray); }
+[data-theme="light"] .az-address-option {
+  background: var(--az-surface-2);
+  border-color: var(--az-border);
+}
+[data-theme="light"] .az-address-option:hover,
+[data-theme="light"] .az-address-option.selected { border-color: var(--az-cyan); }
+[data-theme="light"] .az-address-option.selected { background: #E3F4F8; }
+[data-theme="light"] .az-address-info span { color: #3F4F62; }
+[data-theme="light"] .az-address-info small { color: var(--az-gray); }
+[data-theme="light"] .az-address-primary { background: #0A8FAE; }
+[data-theme="light"] .az-address-primary:hover { background: #0E7490; }
+[data-theme="light"] .az-address-secondary { background: #E3E9F0; color: var(--az-white); }
+[data-theme="light"] .az-address-secondary:hover { background: #D2DAE4; }
+[data-theme="light"] .az-address-error { background: #FEE2E2; color: #B91C1C; }
+[data-theme="light"] .az-address-field label { color: var(--az-gray); }
+[data-theme="light"] .az-address-field input {
+  background: #ffffff;
+  color: var(--az-white);
+  border-color: var(--az-border);
+}
+[data-theme="light"] .az-address-field input::placeholder { color: var(--az-gray-dim); }
+[data-theme="light"] .az-header-address { color: var(--az-gray); }
+[data-theme="light"] .az-header-address:hover {
+  background: var(--az-surface-2);
+  border-color: var(--az-border);
+}
+[data-theme="light"] .az-header-address-icon { color: var(--az-cyan); }
+[data-theme="light"] .az-header-address-text small { color: var(--az-gray); }
+[data-theme="light"] .az-header-address-text strong { color: var(--az-white); }
+
+/* ---------- Checkout ---------- */
+[data-theme="light"] .az-checkout { background: var(--az-bg); color: var(--az-white); }
+[data-theme="light"] .az-checkout-back { color: var(--az-cyan); }
+[data-theme="light"] .az-checkout-heading h1,
+[data-theme="light"] .az-checkout-panel h2,
+[data-theme="light"] .az-checkout-summary h2,
+[data-theme="light"] .az-checkout-success h1,
+[data-theme="light"] .az-loading-content h1 { color: var(--az-white); }
+[data-theme="light"] .az-checkout-heading p,
+[data-theme="light"] .az-checkout-muted,
+[data-theme="light"] .az-payment-info small,
+[data-theme="light"] .az-checkout-contact span,
+[data-theme="light"] .az-checkout-product small,
+[data-theme="light"] .az-loading-content > p { color: var(--az-gray); }
+
+[data-theme="light"] .az-checkout-panel,
+[data-theme="light"] .az-checkout-summary,
+[data-theme="light"] .az-checkout-success {
+  background: #ffffff;
+  border-color: var(--az-border);
+}
+[data-theme="light"] .az-checkout-num {
+  background: #E3F4F8;
+  border-color: var(--az-cyan);
+  color: var(--az-cyan);
+}
+[data-theme="light"] .az-checkout-contact {
+  background: var(--az-surface-2);
+  border-color: var(--az-border);
+}
+[data-theme="light"] .az-checkout-contact strong,
+[data-theme="light"] .az-checkout-price-row strong,
+[data-theme="light"] .az-payment-info strong,
+[data-theme="light"] .az-checkout-product strong { color: var(--az-white); }
+[data-theme="light"] .az-checkout-delivery { background: var(--az-surface-2); border-color: #B5C0CC; }
+[data-theme="light"] .az-checkout-address-value { color: var(--az-white); }
+[data-theme="light"] .az-checkout-address-value span,
+[data-theme="light"] .az-checkout-no-address,
+[data-theme="light"] .az-checkout-payment-description { color: var(--az-gray); }
+[data-theme="light"] .az-checkout-outline { color: var(--az-cyan); background: rgba(10, 143, 174, 0.06); border-color: var(--az-cyan); }
+[data-theme="light"] .az-checkout-outline:hover { background: rgba(10, 143, 174, 0.14); }
+[data-theme="light"] .az-checkout-subhead { color: var(--az-white); }
+[data-theme="light"] .az-checkout-shipping {
+  background: #E3F4F8;
+  border-color: #A9D7E3;
+  color: var(--az-white);
+}
+[data-theme="light"] .az-checkout-shipping strong,
+[data-theme="light"] .az-checkout-product b,
+[data-theme="light"] .az-checkout-total strong,
+[data-theme="light"] .az-checkout-success-total strong { color: var(--az-cyan); }
+[data-theme="light"] .az-checkout-payment { background: var(--az-surface-2); border-color: var(--az-border); }
+[data-theme="light"] .az-checkout-method {
+  background: #ffffff;
+  border-color: var(--az-border);
+  color: var(--az-white);
+}
+[data-theme="light"] .az-checkout-method:hover { background: #F2FAFC; border-color: var(--az-cyan); }
+[data-theme="light"] .az-checkout-method.selected { background: #E3F4F8; border-color: var(--az-cyan); }
+[data-theme="light"] .az-payment-icon { background: #D7EEF4; color: var(--az-cyan); }
+[data-theme="light"] .az-payment-radio { border-color: #8795A6; }
+[data-theme="light"] .az-checkout-method.selected .az-payment-radio { border-color: var(--az-cyan); }
+[data-theme="light"] .az-checkout-method.selected .az-payment-radio::after { background: var(--az-cyan); }
+[data-theme="light"] .az-checkout-payment-security,
+[data-theme="light"] .az-loading-security { color: var(--az-gray); }
+[data-theme="light"] .az-checkout-products,
+[data-theme="light"] .az-checkout-total { border-color: var(--az-border); }
+[data-theme="light"] .az-checkout-product img { background: #F2F5F9; border: 1px solid var(--az-border); }
+[data-theme="light"] .az-checkout-price-row { color: var(--az-gray); }
+[data-theme="light"] .az-checkout-coupon {
+  background: #ffffff;
+  border-color: var(--az-border);
+  color: var(--az-white);
+}
+[data-theme="light"] .az-checkout-terms { color: var(--az-gray); }
+[data-theme="light"] .az-checkout-primary { background: #0A8FAE; }
+[data-theme="light"] .az-checkout-primary:hover:not(:disabled) { background: #0E7490; }
+[data-theme="light"] .az-checkout-error { background: #FEE2E2; border-color: #FCA5A5; color: #B91C1C; }
+[data-theme="light"] .az-checkout-success p { color: var(--az-gray); }
+[data-theme="light"] .az-checkout-success-icon { background: #D7EEF4; color: var(--az-cyan); }
+[data-theme="light"] .az-checkout-success-line { border-color: var(--az-border); }
+[data-theme="light"] .az-checkout-success-line span { color: var(--az-gray); }
+
+[data-theme="light"] .az-checkout-loading {
+  background: radial-gradient(circle at 50% 45%, rgba(10, 143, 174, 0.10), transparent 38%), var(--az-bg);
+}
+[data-theme="light"] .az-loading-logo { color: var(--az-white); }
+[data-theme="light"] .az-loading-logo span,
+[data-theme="light"] .az-loading-status { color: var(--az-cyan); }
+[data-theme="light"] .az-loading-progress { background: var(--az-border); }
+[data-theme="light"] .az-loading-progress span { background: var(--az-cyan); box-shadow: none; }
+[data-theme="light"] .az-loading-spinner { border-color: rgba(10, 143, 174, 0.15); border-top-color: var(--az-cyan); border-right-color: var(--az-cyan-dim); box-shadow: none; }
+[data-theme="light"] .az-loading-spinner-inner { border-color: rgba(10, 143, 174, 0.15); border-bottom-color: var(--az-cyan); }
+[data-theme="light"] .az-loading-dot { background: var(--az-cyan); box-shadow: none; }
+
+/* ---------- Dashboard de cupons ---------- */
+[data-theme="light"] .code-dashboard {
+  --code-bg: #F2F5F9;
+  --code-panel: #FFFFFF;
+  --code-panel-light: #EDF1F6;
+  --code-border: #D2DAE4;
+  --code-text: #0F1B2A;
+  --code-muted: #58687B;
+  --code-cyan: #0A8FAE;
+  --code-purple: #6D4AE0;
+}
+[data-theme="light"] .code-refresh-button:hover { color: #fff; }
+[data-theme="light"] .code-submit-button { color: #fff; }
+[data-theme="light"] .code-submit-button:hover { background: #0E7490; border-color: #0E7490; }
+[data-theme="light"] .code-alert-error { color: #B91C1C; background: #FEE2E2; border-color: #FCA5A5; }
+[data-theme="light"] .code-alert-success { color: #047857; background: #D1FAE5; border-color: #6EE7B7; }
+[data-theme="light"] .code-limit-indicator,
+[data-theme="light"] .code-total-label,
+[data-theme="light"] .code-empty-icon,
+[data-theme="light"] .code-filters button:hover,
+[data-theme="light"] .code-filters button.active { background: #E3F4F8; border-color: #A9D7E3; }
+[data-theme="light"] .code-filters button:hover,
+[data-theme="light"] .code-filters button.active { border-color: var(--code-cyan); }
+[data-theme="light"] .code-limit-warning { color: #92400E; background: #FEF3C7; border-color: #FCD34D; }
+[data-theme="light"] .code-form-group input,
+[data-theme="light"] .code-form-group select,
+[data-theme="light"] .code-search,
+[data-theme="light"] .code-table thead { background: #F2F5F9; }
+[data-theme="light"] .code-form-group input::placeholder,
+[data-theme="light"] .code-search input::placeholder { color: #8795A6; }
+[data-theme="light"] .code-form-group input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: none; }
+[data-theme="light"] .code-table td { color: #3F4F62; border-bottom-color: #E2E8EF; }
+[data-theme="light"] .code-table tbody tr:hover { background: #F2F5F9; }
+[data-theme="light"] .code-discount { color: #6D4AE0; }
+[data-theme="light"] .code-status.active { color: #047857; background: #D1FAE5; border-color: #6EE7B7; }
+[data-theme="light"] .code-status.inactive { color: #475569; background: #E2E8F0; border-color: #CBD5E1; }
+[data-theme="light"] .code-status.expired { color: #B91C1C; background: #FEE2E2; border-color: #FCA5A5; }
+[data-theme="light"] .code-deactivate-button { color: #B91C1C; border-color: #FCA5A5; }
+[data-theme="light"] .code-deactivate-button:hover { color: #fff; background: #DC2626; border-color: #DC2626; }
+
+/* ---------- Páginas legais (Termos / Privacidade) ---------- */
+[data-theme="light"] .az-legal-page {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(10, 143, 174, 0.10), transparent 34%),
+    linear-gradient(180deg, #F7FAFC 0%, #EAF0F6 100%);
+  color: var(--az-white);
+}
+[data-theme="light"] .az-legal-card {
+  background: #ffffff;
+  border-color: rgba(10, 143, 174, 0.35);
+  box-shadow: 0 18px 45px rgba(15, 27, 42, 0.08);
+}
+[data-theme="light"] .az-legal-header h1 { color: var(--az-white); }
+[data-theme="light"] .az-legal-header p { color: var(--az-gray); }
+[data-theme="light"] .az-legal-section h2 { color: var(--az-cyan); text-shadow: none; }
+[data-theme="light"] .az-legal-section p { color: #3F4F62; }
+[data-theme="light"] .az-legal-back { color: var(--az-cyan); border-color: var(--az-cyan); }
+[data-theme="light"] .az-circuit { opacity: 0.35; }
+
+/* ---------- Pedidos ---------- */
+[data-theme="light"] .az-orders-stat.pending strong,
+[data-theme="light"] .az-orders-status.pending { color: #B45309; }
+[data-theme="light"] .az-orders-error { color: #B91C1C; }
+
+/* ---------- Logo no modo claro ---------- */
+/* Troca a imagem das <img> sem precisar editar os .jsx */
+[data-theme="light"] img.az-logo-full,
+[data-theme="light"] img.az-topbar-logo,
+[data-theme="light"] img.az-legal-logo {
+  content: url("./assets/logo-azneo-light.png");
+  filter: none;
+}

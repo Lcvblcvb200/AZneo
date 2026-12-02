@@ -13,14 +13,18 @@ class User(Base):
     email = Column("email", String, nullable=False, unique=True)
     password = Column("password", String, nullable=False)
     cpf = Column("cpf", String, nullable=True, unique=True)
+    reset_requests_count = Column("reset_requests_count", Integer, nullable=False, default=0, server_default="0")
+    reset_blocked_until = Column("reset_blocked_until", DateTime(timezone=True), nullable=True)
     role = Column("role", String, nullable=False, default="customer")
 
-    def __init__(self, name, email, password, cpf, role="customer"):
-        self.name = name.strip()
+    def __init__(self, name, email, password, cpf, reset_requests_count, reset_blocked_until, role="customer"):
+        self.name = name.strip() 
         self.email = email.strip().lower()
         self.password = password
         self.cpf = cpf
         self.role = role
+        self.reset_requests_count = reset_requests_count
+        self.reset_blocked_until = reset_blocked_until
 
     company = relationship("UserCompany", back_populates="user", uselist=False)
     comments = relationship("Comments", back_populates="user")

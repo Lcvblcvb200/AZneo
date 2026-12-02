@@ -468,6 +468,7 @@ function ProductDetail({
   );
 }
 
+
 function CommentsSection({
   productId,
   initialComments,
@@ -625,6 +626,7 @@ function CommentsSection({
               key={comment.id_comment}
               comment={comment}
               currentUserId={profile?.id_user}
+              currentUserRole={profile?.role}
               onChanged={() => loadComments(page)}
             />
           ))}
@@ -660,14 +662,19 @@ function CommentsSection({
   );
 }
 
+
+
 function CommentCard({
   comment,
   currentUserId,
+  currentUserRole,
   onChanged,
 }) {
   const isOwner =
     currentUserId != null &&
-    comment.user?.id_user === currentUserId;
+    Number(comment.user?.id_user) === Number(currentUserId);
+
+  const isAdmin = currentUserRole === "admin";
 
   const [editing, setEditing] = useState(false);
   const [content, setContent] = useState(comment.content);
@@ -818,15 +825,18 @@ function CommentCard({
         />
       )}
 
-      {isOwner && (
+            {(isOwner || isAdmin) && (
         <div className="az-comment-actions">
-          <button
-            type="button"
-            className="az-btn-ghost"
-            onClick={() => setEditing(true)}
-          >
-            Editar
-          </button>
+
+          {isOwner && (
+            <button
+              type="button"
+              className="az-btn-ghost"
+              onClick={() => setEditing(true)}
+            >
+              Editar
+            </button>
+          )}
 
           <button
             type="button"
@@ -836,6 +846,7 @@ function CommentCard({
           >
             {deleting ? "Excluindo..." : "Excluir"}
           </button>
+
         </div>
       )}
 
