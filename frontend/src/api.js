@@ -3,6 +3,25 @@
 // Can be changed without touching the code: edit the .env file.
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
+// =========================
+// ESTADO GLOBAL DE "OCUPADO"
+// =========================
+let pendingRequests = 0;
+
+function setBusy(isBusy) {
+  document.body.classList.toggle("az-busy", isBusy);
+}
+
+function startRequest() {
+  pendingRequests += 1;
+  setBusy(true);
+}
+
+function endRequest() {
+  pendingRequests = Math.max(0, pendingRequests - 1);
+  if (pendingRequests === 0) setBusy(false);
+}
+
 /**
  * Central function that performs HTTP requests to the backend.
  * Every other function in this file uses it under the hood.
@@ -12,37 +31,43 @@ async function request(path, options = {}) {
   const headers = { ...(options.headers || {}) };
   if (!isFormData) headers["Content-Type"] = "application/json";
 
-  const response = await fetch(`${API_URL}${path}`, {
-    ...options,
-    headers,
-  });
+  startRequest();
 
-  // The backend should respond in JSON. If parsing fails, fall back to
-  // null and handle it as a generic error below.
-  const data = await response.json().catch(() => null);
+  try {
+    const response = await fetch(`${API_URL}${path}`, {
+      ...options,
+      headers,
+    });
 
-  if (!response.ok) {
-    let message = "Could not reach the server. Please try again.";
+    // The backend should respond in JSON. If parsing fails, fall back to
+    // null and handle it as a generic error below.
+    const data = await response.json().catch(() => null);
 
-    if (data && typeof data.detail === "string") {
-      message = data.detail;
-    } else if (data && Array.isArray(data.detail)) {
-      message = data.detail
-        .map((item) => {
-          const field = Array.isArray(item.loc) ? item.loc.at(-1) : "campo";
-          return `${field}: ${item.msg}`;
-        })
-        .join(" | ");
-    } else if (data && data.message) {
-      message = data.message;
+    if (!response.ok) {
+      let message = "Could not reach the server. Please try again.";
+
+      if (data && typeof data.detail === "string") {
+        message = data.detail;
+      } else if (data && Array.isArray(data.detail)) {
+        message = data.detail
+          .map((item) => {
+            const field = Array.isArray(item.loc) ? item.loc.at(-1) : "campo";
+            return `${field}: ${item.msg}`;
+          })
+          .join(" | ");
+      } else if (data && data.message) {
+        message = data.message;
+      }
+
+      const error = new Error(message);
+      error.status = response.status;
+      throw error;
     }
 
-    const error = new Error(message);
-    error.status = response.status;
-    throw error;
+    return data;
+  } finally {
+    endRequest();
   }
-
-  return data;
 }
 
 /**
@@ -254,7 +279,6 @@ export function getComments(productId, page = 1, limit = 15) {
   );
 }
 
-
 export function createComment(productId, formData) {
   const token = getAccessToken();
 
@@ -266,7 +290,6 @@ export function createComment(productId, formData) {
     body: formData,
   });
 }
-
 
 export function updateComment(commentId, formData) {
   const token = getAccessToken();
@@ -356,6 +379,7 @@ export function getMyOrders(page = 1, limit = 15) {
     },
   });
 }
+
 // =========================
 // RECUPERAÇÃO DE SENHA
 // =========================

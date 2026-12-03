@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 import AuthPage from "./AuthPage.jsx";
@@ -40,12 +39,12 @@ export default function App() {
   const [selectedAddress, setSelectedAddress] = useState(null);
 
   const [screen, setScreen] = useState(() => {
-  if (window.location.pathname === "/reset-password") {
-    return "reset-password";
-  }
+    if (window.location.pathname === "/reset-password") {
+      return "reset-password";
+    }
 
-  return getAccessToken() ? "catalog" : "auth";
-});
+    return getAccessToken() ? "catalog" : "auth";
+  });
 
   const [legalReturnScreen, setLegalReturnScreen] = useState("auth");
   const [selectedSlug, setSelectedSlug] = useState(null);
@@ -54,6 +53,36 @@ export default function App() {
   const [profile, setProfile] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [cartCount, setCartCount] = useState(0);
+
+  // Bloqueia cliques, Enter/Espaço e envio de formulários
+  // enquanto houver alguma requisição em andamento.
+  useEffect(() => {
+    const isBusy = () => document.body.classList.contains("az-busy");
+
+    const blockClick = (event) => {
+      if (isBusy()) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+
+    const blockKeys = (event) => {
+      if (isBusy() && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+
+    document.addEventListener("click", blockClick, true);
+    document.addEventListener("submit", blockClick, true);
+    document.addEventListener("keydown", blockKeys, true);
+
+    return () => {
+      document.removeEventListener("click", blockClick, true);
+      document.removeEventListener("submit", blockClick, true);
+      document.removeEventListener("keydown", blockKeys, true);
+    };
+  }, []);
 
   useEffect(() => {
     const token = getAccessToken();
@@ -99,9 +128,9 @@ export default function App() {
   }, []);
 
   const goToAuth = () => {
-  window.history.replaceState(null, "", "/");
-  setScreen("auth");
-};
+    window.history.replaceState(null, "", "/");
+    setScreen("auth");
+  };
 
   const handleAuthSuccess = async () => {
     try {
@@ -139,20 +168,20 @@ export default function App() {
   };
 
   if (screen === "forgot-password") {
-  return (
-    <ForgotPasswordPage
-      onBack={goToAuth}
-    />
-  );
-}
+    return (
+      <ForgotPasswordPage
+        onBack={goToAuth}
+      />
+    );
+  }
 
-if (screen === "reset-password") {
-  return (
-    <ResetPasswordPage
-      onBack={goToAuth}
-    />
-  );
-}
+  if (screen === "reset-password") {
+    return (
+      <ResetPasswordPage
+        onBack={goToAuth}
+      />
+    );
+  }
 
   if (screen === "terms") {
     return (
@@ -170,17 +199,17 @@ if (screen === "reset-password") {
     );
   }
 
- if (screen === "auth") {
-  return (
-    <AuthPage
-      onAuthSuccess={handleAuthSuccess}
-      onSignUpCompany={() => setScreen("signup-company")}
-      onOpenTerms={() => openTerms("auth")}
-      onOpenPrivacy={() => openPrivacy("auth")}
-      onForgotPassword={() => setScreen("forgot-password")}
-    />
-  );
-} 
+  if (screen === "auth") {
+    return (
+      <AuthPage
+        onAuthSuccess={handleAuthSuccess}
+        onSignUpCompany={() => setScreen("signup-company")}
+        onOpenTerms={() => openTerms("auth")}
+        onOpenPrivacy={() => openPrivacy("auth")}
+        onForgotPassword={() => setScreen("forgot-password")}
+      />
+    );
+  }
 
   if (screen === "signup-company") {
     return (

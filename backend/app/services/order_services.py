@@ -1,6 +1,6 @@
 from fastapi import HTTPException
 from sqlalchemy.orm import Session, joinedload
-from backend.app.models.models import Order, Item_Order, Cart, Item_Cart, Address, User, UserCompany, Codes
+from backend.app.models.models import Order, Item_Order, Cart, Item_Cart, Address, User, UserCompany, Codes, Product
 from decimal import Decimal
 from sqlalchemy import or_, and_
 import math
@@ -117,9 +117,23 @@ class OrderService:
             
         total_price = subtotal + shipping_cost - discount_amount
 
-        order = Order(id_user, id_address, user.name, user.email, document, iscompany, subtotal, items, shipping_cost, total_price, shipping_address, coupon_code, discount_amount, id_code=id_code)
-
-        order.payment_method = payment_method
+        order = Order(
+            id_user=id_user,
+            id_address=id_address,
+            contact_name=user.name,
+            contact_email=user.email,
+            contact_document=document,
+            is_company=iscompany,
+            subtotal=subtotal,
+            total_items=items,
+            shipping_cost=shipping_cost,
+            total_price=total_price,
+            shipping_address=shipping_address,
+            payment_method=payment_method,
+            coupon_code=coupon_code,
+            discount_amount=discount_amount,
+            id_code=id_code
+        )
 
         self.session.add(order)
         self.session.flush()
@@ -146,6 +160,12 @@ class OrderService:
             final_price = original_price - unit_discount
 
             order_item = Item_Order(id_order=order.id_order, id_product=product.id_product, product_name=product.product_name, quantity=item.quantity, unit_price=original_price, unit_discount=unit_discount, total_price=final_price * item.quantity)
+
+            updated_rows = (self.session.query(Product).filter(Product.id_product == product.id_product, Product.stock >= item.quantity, Product.is_active.is_(True)).update({Product.stock: Product.stock - item.quantity}, synchronize_session=False))
+
+            if updated_rows == 0:
+                self.session.rollback()
+                raise HTTPException(status_code=400, detail=f"Estoque insuficiente: {product.product_name}")
 
             self.session.add(order_item)
 

@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { getAddresses, createAddress } from "./api.js";
 import "./address-modal.css";
@@ -11,6 +10,49 @@ const emptyAddress = {
   city: "",
   state: "",
 };
+
+// Limites e regras de cada campo
+const FIELD_LIMITS = {
+  cep: 9, // 00000-000
+  rua: 100,
+  number: 10,
+  neighborhood: 60,
+  city: 60,
+  state: 2,
+};
+
+// Formata o CEP como 00000-000
+function formatCep(value) {
+  const digits = value.replace(/\D/g, "").slice(0, 8);
+
+  if (digits.length <= 5) return digits;
+
+  return `${digits.slice(0, 5)}-${digits.slice(5)}`;
+}
+
+// Limpa o valor de cada campo conforme o tipo permitido
+function sanitizeField(field, value) {
+  switch (field) {
+    case "cep":
+      return formatCep(value);
+
+    case "number":
+      // letras, números, barra e hífen (ex.: 123, 45B, S/N)
+      return value
+        .replace(/[^a-zA-Z0-9/\-\s]/g, "")
+        .slice(0, FIELD_LIMITS.number);
+
+    case "state":
+      // só letras, sempre maiúsculas
+      return value
+        .replace(/[^a-zA-Z]/g, "")
+        .toUpperCase()
+        .slice(0, FIELD_LIMITS.state);
+
+    default:
+      return value.slice(0, FIELD_LIMITS[field]);
+  }
+}
 
 export default function AddressModal({
   onClose,
@@ -60,7 +102,7 @@ export default function AddressModal({
   function updateField(field, value) {
     setForm((previous) => ({
       ...previous,
-      [field]: value,
+      [field]: sanitizeField(field, value),
     }));
   }
 
@@ -80,12 +122,24 @@ export default function AddressModal({
 
     if (saving) return;
 
+    const cepDigits = form.cep.replace(/\D/g, "");
+
+    if (cepDigits.length !== 8) {
+      setError("O CEP deve ter 8 dígitos.");
+      return;
+    }
+
+    if (form.state.trim().length !== 2) {
+      setError("O estado deve ter 2 letras (ex.: RJ).");
+      return;
+    }
+
     setSaving(true);
     setError("");
 
     try {
       const address = await createAddress({
-        cep: form.cep.replace(/\D/g, ""),
+        cep: cepDigits,
         rua: form.rua.trim(),
         number: form.number.trim(),
         neighborhood: form.neighborhood.trim(),
@@ -186,7 +240,6 @@ export default function AddressModal({
                         </span>
 
                         <small>CEP: {address.cep}</small>
-
                       </div>
                     </label>
                   ))}
@@ -241,14 +294,12 @@ export default function AddressModal({
                       type="text"
                       placeholder={placeholder}
                       value={form[field]}
-                      required={field !== "complement"}
-                      maxLength={
-                        field === "state"
-                          ? 2
-                          : field === "cep"
-                            ? 9
-                            : undefined
+                      required
+                      maxLength={FIELD_LIMITS[field]}
+                      inputMode={
+                        field === "cep" ? "numeric" : undefined
                       }
+                      autoComplete="off"
                       onChange={(event) =>
                         updateField(field, event.target.value)
                       }

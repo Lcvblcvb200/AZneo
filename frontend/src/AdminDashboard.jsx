@@ -105,13 +105,18 @@ export default function AdminDashboard({ onBack }) {
     link.download = `azneo-relatorio-${period}.csv`;
     link.click();
 
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const summary = data?.summary;
 
+  const salesChart = data?.sales_chart ?? [];
+  const orderStatus = data?.order_status ?? [];
+  const bestSellers = data?.best_sellers ?? [];
+  const recentOrders = data?.recent_orders ?? [];
+
   const maxRevenue = Math.max(
-    ...(data?.sales_chart || []).map((item) => item.revenue),
+    ...salesChart.map((item) => Number(item.revenue || 0)),
     1
   );
 
@@ -243,11 +248,11 @@ export default function AdminDashboard({ onBack }) {
                 <small>Valor dos pedidos por mês</small>
               </div>
 
-              {data.sales_chart.length === 0 ? (
+              {salesChart.length === 0 ? (
                 <EmptyState />
               ) : (
                 <div className="az-sales-chart">
-                  {data.sales_chart.map((item) => (
+                  {salesChart.map((item) => (
                     <div
                       className="az-sales-column"
                       key={item.month}
@@ -260,7 +265,7 @@ export default function AdminDashboard({ onBack }) {
                           className="az-sales-bar"
                           style={{
                             height: `${Math.max(
-                              (item.revenue / maxRevenue) * 100,
+                              (Number(item.revenue || 0) / maxRevenue) * 100,
                               3
                             )}%`,
                           }}
@@ -289,32 +294,29 @@ export default function AdminDashboard({ onBack }) {
                 </div>
               </div>
 
-              <div className="az-status-summary">
-                <StatusRow
-                  label="Pendentes"
-                  value={summary.pending_orders}
-                />
+              <StatusRow
+                label="Concluídos"
+                value={summary.completed_orders ?? 0}
+              />
 
-                <StatusRow
-                  label="Concluídos"
-                  value={summary.completed_orders}
-                />
-
-                <StatusRow
-                  label="Cancelados"
-                  value={summary.cancelled_orders}
-                />
-              </div>
+              <StatusRow
+                label="Cancelados"
+                value={summary.cancelled_orders ?? 0}
+              />
 
               <div className="az-status-divider" />
 
-              {data.order_status.map((item) => (
-                <StatusRow
-                  key={item.status}
-                  label={item.status}
-                  value={item.quantity}
-                />
-              ))}
+              {orderStatus.length === 0 ? (
+                <EmptyState />
+              ) : (
+                orderStatus.map((item) => (
+                  <StatusRow
+                    key={item.status}
+                    label={item.status}
+                    value={item.quantity}
+                  />
+                ))
+              )}
             </div>
           </section>
 
@@ -327,7 +329,7 @@ export default function AdminDashboard({ onBack }) {
                 </div>
               </div>
 
-              {data.best_sellers.length === 0 ? (
+              {bestSellers.length === 0 ? (
                 <EmptyState />
               ) : (
                 <div className="az-dashboard-table-wrap">
@@ -341,7 +343,7 @@ export default function AdminDashboard({ onBack }) {
                     </thead>
 
                     <tbody>
-                      {data.best_sellers.map((item, index) => (
+                      {bestSellers.map((item, index) => (
                         <tr key={`${item.product_name}-${index}`}>
                           <td>{item.product_name}</td>
                           <td>{item.quantity}</td>
@@ -363,12 +365,12 @@ export default function AdminDashboard({ onBack }) {
               </div>
 
               <div className="az-stock-number">
-                <strong>{summary.low_stock_products}</strong>
+                <strong>{summary.low_stock_products ?? 0}</strong>
                 <span>Produtos com estoque baixo</span>
               </div>
 
               <div className="az-stock-number danger">
-                <strong>{summary.out_of_stock_products}</strong>
+                <strong>{summary.out_of_stock_products ?? 0}</strong>
                 <span>Produtos esgotados</span>
               </div>
 
@@ -387,7 +389,7 @@ export default function AdminDashboard({ onBack }) {
               <small>Últimos 10 pedidos</small>
             </div>
 
-            {data.recent_orders.length === 0 ? (
+            {recentOrders.length === 0 ? (
               <EmptyState />
             ) : (
               <div className="az-dashboard-table-wrap">
@@ -404,7 +406,7 @@ export default function AdminDashboard({ onBack }) {
                   </thead>
 
                   <tbody>
-                    {data.recent_orders.map((order) => (
+                    {recentOrders.map((order) => (
                       <tr key={order.id_order}>
                         <td>#{order.id_order}</td>
                         <td>

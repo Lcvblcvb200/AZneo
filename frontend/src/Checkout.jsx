@@ -225,68 +225,228 @@ export default function Checkout({
     );
   }
 
+  
   if (order) {
+    const paymentLabels = {
+      pix: "Pix",
+      boleto: "Boleto bancário",
+      credit: "Cartão de crédito",
+      debit: "Cartão de débito",
+    };
+
+    const customerDocument =
+      profile?.role === "company"
+        ? formatCNPJ(profile?.company?.cnpj)
+        : formatCPF(profile?.cpf);
+
+    const orderDate = new Date(
+      order.created_at || Date.now()
+    ).toLocaleString("pt-BR");
+
     return (
-      <main className="az-checkout">
-        <section className="az-checkout-success">
-          <div className="az-checkout-success-icon">✓</div>
+      <main className="az-checkout az-invoice-page">
+        <section className="az-invoice">
+          <header className="az-invoice-header">
+            <div className="az-invoice-brand">
+              <div className="az-invoice-logo">
+                AZ<span>NEO</span>
+              </div>
+              <small>TECNOLOGIA E INOVAÇÃO</small>
+            </div>
 
-          <h1>Pedido criado</h1>
+            <div className="az-invoice-heading">
+              <span>DOCUMENTO DE COMPRA</span>
+              <h1>NOTA FISCAL</h1>
+              <p>Comprovante da sua compra</p>
+            </div>
+          </header>
 
-          <p>
-            Seu pedido foi registrado
-          </p>
-
-          <div className="az-checkout-success-line">
-            <span>Status</span>
-            <strong>{order.status}</strong>
+          <div className="az-invoice-status">
+            <span className="az-invoice-status-icon">✓</span>
+            <div>
+              <strong>Compra registrada com sucesso</strong>
+              <small>Seu pedido foi registrado no sistema AZNEO.</small>
+            </div>
           </div>
 
-          <div className="az-checkout-success-line">
-            <span>Subtotal</span>
-            <strong>{formatMoney(order.subtotal)}</strong>
+            <div className="az-invoice-meta">
+              <div>
+                <span>DATA DE EMISSÃO</span>
+                <strong>{orderDate}</strong>
+              </div>
+
+              <div>
+                <span>STATUS DO PEDIDO</span>
+                <strong>Aprovado</strong>
+              </div>
+            </div>
+
+          <section className="az-invoice-section">
+            <h2>IDENTIFICAÇÃO DO CLIENTE</h2>
+
+            <div className="az-invoice-customer">
+              <div>
+                <span>
+                  {profile?.role === "company"
+                    ? "RAZÃO SOCIAL"
+                    : "NOME COMPLETO"}
+                </span>
+                <strong>
+                  {profile?.role === "company"
+                    ? profile?.company?.corporate_name || "—"
+                    : profile?.name || "—"}
+                </strong>
+              </div>
+
+              <div>
+                <span>
+                  {profile?.role === "company" ? "CNPJ" : "CPF"}
+                </span>
+                <strong>{customerDocument}</strong>
+              </div>
+
+              <div>
+                <span>E-MAIL</span>
+                <strong>{profile?.email || "—"}</strong>
+              </div>
+            </div>
+          </section>
+
+          <section className="az-invoice-section">
+            <h2>ENDEREÇO DE ENTREGA</h2>
+
+            <div className="az-invoice-address">
+              <strong>
+                {activeAddress
+                  ? `${activeAddress.rua}, ${activeAddress.number}`
+                  : "Endereço não informado"}
+              </strong>
+
+              {activeAddress && (
+                <>
+                  <span>
+                    {activeAddress.neighborhood} —{" "}
+                    {activeAddress.city}/{activeAddress.state}
+                  </span>
+                  <span>CEP: {activeAddress.cep}</span>
+                </>
+              )}
+            </div>
+          </section>
+
+          <section className="az-invoice-section">
+            <h2>PRODUTOS E SERVIÇOS</h2>
+
+            <div className="az-invoice-table-wrapper">
+              <table className="az-invoice-table">
+                <thead>
+                  <tr>
+                    <th>DESCRIÇÃO</th>
+                    <th>QTD.</th>
+                    <th>VALOR UNIT.</th>
+                    <th>SUBTOTAL</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {cartItems.map((item) => {
+                    const product = item.product;
+                    const { finalPrice } =
+                      getProductDiscount(product);
+
+                    return (
+                      <tr key={item.id_item}>
+                        <td>
+                          {product?.product_name || "Produto"}
+                        </td>
+                        <td>{item.quantity}</td>
+                        <td>{formatMoney(finalPrice)}</td>
+                        <td>
+                          {formatMoney(
+                            finalPrice * Number(item.quantity)
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <div className="az-invoice-bottom">
+            <section className="az-invoice-payment">
+              <h2>FORMA DE PAGAMENTO</h2>
+              <strong>
+                {paymentLabels[paymentMethod] || paymentMethod}
+              </strong>
+              <small>
+                Forma de pagamento selecionada no checkout.
+              </small>
+            </section>
+
+            <section className="az-invoice-totals">
+              <div>
+                <span>Subtotal</span>
+                <strong>{formatMoney(order.subtotal)}</strong>
+              </div>
+
+              <div>
+                <span>Frete</span>
+                <strong>
+                  {formatMoney(order.shipping_cost)}
+                </strong>
+              </div>
+
+              <div>
+                <span>Desconto</span>
+                <strong>
+                  − {formatMoney(order.discount_amount)}
+                </strong>
+              </div>
+
+              <div className="az-invoice-grand-total">
+                <span>TOTAL DA COMPRA</span>
+                <strong>{formatMoney(order.total_price)}</strong>
+              </div>
+            </section>
           </div>
 
-          <div className="az-checkout-success-line">
-            <span>Frete</span>
-            <strong>{formatMoney(order.shipping_cost)}</strong>
+          <footer className="az-invoice-footer">
+            <div className="az-invoice-footer-brand">
+              AZ<span>NEO</span>
+            </div>
+
+            <p>
+              Agradecemos por comprar na AZNEO.
+              <br />
+              Documento demonstrativo, sem validade fiscal.
+              Não substitui uma Nota Fiscal Eletrônica (NF-e).
+            </p>
+          </footer>
+
+          <div className="az-invoice-actions">
+            <button
+              type="button"
+              className="az-invoice-print"
+              onClick={() => window.print()}
+            >
+              Imprimir / Salvar PDF
+            </button>
+
+            <button
+              type="button"
+              className="az-invoice-back"
+              onClick={onBack}
+            >
+              Voltar ao carrinho
+            </button>
           </div>
-
-          <div className="az-checkout-success-line">
-            <span>Desconto do cupom</span>
-            <strong>− {formatMoney(order.discount_amount)}</strong>
-          </div>
-
-          <div className="az-checkout-success-line az-checkout-success-total">
-            <span>Total</span>
-            <strong>{formatMoney(order.total_price)}</strong>
-          </div>
-
-          <p className="az-checkout-muted">
-            Forma de pagamento selecionada:{" "}
-            <strong>
-              {{
-                pix: "Pix",
-                boleto: "Boleto bancário",
-                credit: "Cartão de crédito",
-                debit: "Cartão de débito",
-              }[paymentMethod]}
-            </strong>
-            . A confirmação do pagamento será disponibilizada após
-            a integração com o sistema de pagamentos.
-          </p>
-
-          <button
-            className="az-checkout-primary"
-            type="button"
-            onClick={onBack}
-          >
-            Voltar ao carrinho
-          </button>
         </section>
       </main>
     );
   }
+
 
   return (
     <main className="az-checkout">

@@ -3265,3 +3265,10 @@
   font-size: 0.75rem;
   font-weight: 400;
 }
+.az-comment-counter {
+  display: block;
+  text-align: right;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: #7e8da0;
+}

@@ -26,7 +26,8 @@ const currencyFormatter = new Intl.NumberFormat("pt-BR", {
   currency: "BRL",
 });
 
-const PRODUCTS_PER_PAGE = 5;
+const PRODUCTS_PER_PAGE = 15;
+const SEARCH_MAX_LENGTH = 60;
 
 const CATEGORIES = [
   "Todos",
@@ -430,7 +431,10 @@ export default function CatalogPage({
               className="form-control"
               placeholder="O que você está procurando?"
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              maxLength={SEARCH_MAX_LENGTH}
+              onChange={(e) =>
+                setSearchTerm(e.target.value.slice(0, SEARCH_MAX_LENGTH))
+              }
             />
           </div>
 

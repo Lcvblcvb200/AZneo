@@ -22,7 +22,6 @@ function getStatusClass(status) {
   const normalized = String(status || "").toLowerCase();
 
   if (normalized === "aprovado") return "approved";
-  if (normalized === "pendente") return "pending";
 
   return "other";
 }
@@ -78,10 +77,6 @@ export default function OrdersDashboard({ onBack }) {
       cancelled = true;
     };
   }, [page, refreshKey]);
-
-  const pendingOrders = orders.filter(
-    (order) => order.status === "Pendente"
-  ).length;
 
   const approvedOrders = orders.filter(
     (order) => order.status === "Aprovado"
@@ -140,43 +135,13 @@ export default function OrdersDashboard({ onBack }) {
         </button>
       </header>
 
-      <section className="az-orders-stats">
         <article className="az-orders-stat">
           <span>Total de pedidos</span>
           <strong>{totalOrders}</strong>
           <small>Pedidos registrados</small>
         </article>
 
-        <article className="az-orders-stat pending">
-          <span>Pendentes nesta página</span>
-          <strong>{pendingOrders}</strong>
-          <small>Aguardando aprovação</small>
-        </article>
-
-        <article className="az-orders-stat approved">
-          <span>Aprovados nesta página</span>
-          <strong>{approvedOrders}</strong>
-          <small>Pedidos aprovados</small>
-        </article>
-      </section>
-
       <section className="az-orders-panel">
-        <div className="az-orders-panel-header">
-          <div>
-            <span>HISTÓRICO DE COMPRAS</span>
-            <h2>Seus pedidos</h2>
-          </div>
-
-          <select
-            value={filter}
-            onChange={(event) => setFilter(event.target.value)}
-            aria-label="Filtrar pedidos"
-          >
-            <option value="Todos">Todos</option>
-            <option value="Pendente">Pendentes</option>
-            <option value="Aprovado">Aprovados</option>
-          </select>
-        </div>
 
         {error && (
           <div className="az-orders-error">
@@ -206,14 +171,6 @@ export default function OrdersDashboard({ onBack }) {
                 key={order.id_order}
               >
                 <div className="az-orders-card-top">
-                  <span
-                    className={`az-orders-status ${getStatusClass(
-                      order.status
-                    )}`}
-                  >
-                    {order.status}
-                  </span>
-
                   <span className="az-orders-status pending">
                     Entrega: Pendente
                   </span>

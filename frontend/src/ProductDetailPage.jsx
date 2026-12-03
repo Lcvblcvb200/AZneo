@@ -1,4 +1,3 @@
-
 import { useEffect, useId, useRef, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./catalog-theme.css";
@@ -23,6 +22,8 @@ const currencyFormatter = new Intl.NumberFormat("pt-BR", {
   currency: "BRL",
 });
 
+const COMMENT_MAX_LENGTH = 200;
+
 function installmentValue(price, times = 12) {
   return currencyFormatter.format(Number(price) / times);
 }
@@ -45,6 +46,7 @@ function getDiscountedPrice(product) {
 
   return price;
 }
+
 /* Upload reutilizável: publicação e edição */
 function ReviewImageUpload({ image, onChange }) {
   const inputId = useId();
@@ -293,13 +295,13 @@ function ProductDetail({
   const finalPrice = getDiscountedPrice(product);
 
   const hasDiscount =
-  Number(product.discount) > 0 &&
-  finalPrice < originalPrice;
+    Number(product.discount) > 0 &&
+    finalPrice < originalPrice;
 
   const discountLabel =
-  product.discount_type === "percentage"
-    ? `${product.discount}% OFF`
-    : `${currencyFormatter.format(Number(product.discount))} OFF`;
+    product.discount_type === "percentage"
+      ? `${product.discount}% OFF`
+      : `${currencyFormatter.format(Number(product.discount))} OFF`;
 
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
@@ -468,7 +470,6 @@ function ProductDetail({
   );
 }
 
-
 function CommentsSection({
   productId,
   initialComments,
@@ -585,12 +586,19 @@ function CommentsSection({
           <textarea
             className="az-comment-textarea"
             value={content}
+            maxLength={COMMENT_MAX_LENGTH}
             onChange={(event) =>
-              setContent(event.target.value)
+              setContent(
+                event.target.value.slice(0, COMMENT_MAX_LENGTH)
+              )
             }
             placeholder="Conte sua experiência com este produto..."
             rows={4}
           />
+
+          <small className="az-comment-counter">
+            {content.length}/{COMMENT_MAX_LENGTH}
+          </small>
 
           <ReviewImageUpload
             image={image}
@@ -662,8 +670,6 @@ function CommentsSection({
   );
 }
 
-
-
 function CommentCard({
   comment,
   currentUserId,
@@ -677,7 +683,9 @@ function CommentCard({
   const isAdmin = currentUserRole === "admin";
 
   const [editing, setEditing] = useState(false);
-  const [content, setContent] = useState(comment.content);
+  const [content, setContent] = useState(
+    (comment.content || "").slice(0, COMMENT_MAX_LENGTH)
+  );
   const [rating, setRating] = useState(
     Number(comment.rating)
   );
@@ -738,7 +746,7 @@ function CommentCard({
 
   function handleCancel() {
     setEditing(false);
-    setContent(comment.content);
+    setContent((comment.content || "").slice(0, COMMENT_MAX_LENGTH));
     setRating(Number(comment.rating));
     setImage(null);
     setError("");
@@ -755,11 +763,18 @@ function CommentCard({
         <textarea
           className="az-comment-textarea"
           value={content}
+          maxLength={COMMENT_MAX_LENGTH}
           onChange={(event) =>
-            setContent(event.target.value)
+            setContent(
+              event.target.value.slice(0, COMMENT_MAX_LENGTH)
+            )
           }
           rows={4}
         />
+
+        <small className="az-comment-counter">
+          {content.length}/{COMMENT_MAX_LENGTH}
+        </small>
 
         <ReviewImageUpload
           image={image}
@@ -825,9 +840,8 @@ function CommentCard({
         />
       )}
 
-            {(isOwner || isAdmin) && (
+      {(isOwner || isAdmin) && (
         <div className="az-comment-actions">
-
           {isOwner && (
             <button
               type="button"
@@ -846,7 +860,6 @@ function CommentCard({
           >
             {deleting ? "Excluindo..." : "Excluir"}
           </button>
-
         </div>
       )}
 
